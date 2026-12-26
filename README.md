@@ -83,3 +83,7 @@ Los instaladores para x64 y ARM64 quedan en la carpeta `dist`. Se pueden crear a
 2. Sube los cambios y después una etiqueta con esa versión: `git tag v0.2.0` y `git push origin v0.2.0`.
 
 GitHub crea los instaladores, los prueba en x64 y ARM64 y, si todo funciona, los publica en [Releases](https://github.com/cruzrovira/ocrterminal/releases).
+
+## Licencia
+
+[MIT](LICENSE). Puedes usar, modificar y distribuir el código si conservas el aviso de copyright. Las dependencias mantienen sus propias licencias.

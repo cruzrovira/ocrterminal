@@ -3,6 +3,7 @@
   "productName": "ocrterminal",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "Terminal con agentes de IA",
   "author": "ocrterminal",
   "type": "module",
