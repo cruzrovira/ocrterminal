@@ -87,9 +87,11 @@ export class ServicioIa {
     const raiz = raizDe(cwd, shell);
     try {
       const locales = crearHerramientas({ raiz, protegidas: [this.o.datos], ejecutar: (cmd, s) => { if (!shell) throw new Error('No hay ninguna shell'); return ejecutarComando(shell, cwd, cmd, s); } });
-      const disponibles = [...locales, ...herramientaSkill(skills(raiz), ajustes.idioma), ...(plan ? [] : await this.o.mcp.herramientas())];
-      const propias = reglas(raiz, this.o.datos);
-      const sistema = [promptSistema({ cwd, shell: shell?.nombre ?? '', idioma: ajustes.idioma }), plan && instruccionPlan(ajustes.idioma), propias && `<reglas>\n${propias}\n</reglas>`].filter(Boolean).join('\n\n');
+      // La carpeta de un panel SSH está en otro equipo: las herramientas actuarían sobre este por error.
+      const remoto = shell?.tipo === 'ssh';
+      const disponibles = remoto ? [] : [...locales, ...herramientaSkill(skills(raiz), ajustes.idioma), ...(plan ? [] : await this.o.mcp.herramientas())];
+      const propias = remoto ? '' : reglas(raiz, this.o.datos);
+      const sistema = [promptSistema({ cwd, shell: shell?.nombre ?? '', idioma: ajustes.idioma }), remoto && (ajustes.idioma === 'es' ? 'El panel está conectado por SSH a otro equipo. No tienes herramientas: propón los comandos y el usuario los ejecutará.' : 'The panel is connected to another machine over SSH. You have no tools: suggest commands and the user will run them.'), plan && instruccionPlan(ajustes.idioma), propias && `<reglas>\n${propias}\n</reglas>`].filter(Boolean).join('\n\n');
       // Lo concedido en una carpeta no vale en otra.
       const k = `${c.id}|${raiz}`, concedidos = this.concedidos.get(k) ?? new Set<string>(); this.concedidos.set(k, concedidos);
       const nuevos = await ejecutarAgente({

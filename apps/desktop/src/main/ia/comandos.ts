@@ -5,6 +5,7 @@ const TOPE = 200_000, LIMITE_MS = 600_000;
 
 /** Ejecuta un comando del agente aparte de las terminales del usuario, sin interacción. */
 export function ejecutarComando(shell: Shell, cwd: string, comando: string, senal: AbortSignal): Promise<{ salida: string; codigo: number }> {
+  if (shell.tipo === 'ssh') return Promise.reject(new Error('El agente no ejecuta comandos en servidores remotos.'));
   // Con -EncodedCommand, PowerShell 5.1 devuelve los errores en XML.
   const args = shell.tipo === 'bash' ? ['-lc', comando]
     : shell.tipo === 'wsl' ? ['-d', shell.distro!, '--cd', cwd, '--exec', 'bash', '-lc', comando]

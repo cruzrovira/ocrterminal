@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process';
-import { lstatSync } from 'node:fs';
+import { lstatSync, readFileSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import type { Shell } from '@ocr/contracts';
 
@@ -16,6 +17,12 @@ function distros(): Promise<string[]> {
   });
 }
 
+/** Servidores con nombre propio en la configuración de SSH; se omiten los patrones (`*`, `?`, `!`). */
+export function servidoresSsh(config: string): string[] {
+  const nombres = config.split(/\r?\n/).flatMap((l) => /^\s*Host(?:\s+|\s*=\s*)(.+)$/i.exec(l)?.[1]!.replace(/\s#.*$/, '').split(/\s+/) ?? []).map((n) => n.replace(/^"(.*)"$/, '$1'));
+  return [...new Set(nombres)].filter((n) => /^\w[\w.@-]*$/.test(n));
+}
+
 /** Shells compatibles, en orden de preferencia. cmd.exe queda fuera, igual que en Warp. */
 export async function detectarShells(): Promise<Shell[]> {
   const r: Shell[] = [];
@@ -30,5 +37,10 @@ export async function detectarShells(): Promise<Shell[]> {
   ].find((p) => existe(p));
   if (bash) r.push({ id: 'bash', nombre: 'Git Bash', tipo: 'bash', ruta: bash });
   for (const d of await distros()) r.push({ id: `wsl:${d}`, nombre: `WSL · ${d}`, tipo: 'wsl', distro: d, ruta: path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32\\wsl.exe') });
+  const ssh = path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32\\OpenSSH\\ssh.exe');
+  if (existe(ssh)) {
+    let config = ''; try { config = readFileSync(path.join(os.homedir(), '.ssh', 'config'), 'utf8'); } catch { /* sin configuración */ }
+    for (const h of servidoresSsh(config)) r.push({ id: `ssh:${h}`, nombre: `SSH · ${h}`, tipo: 'ssh', servidor: h, ruta: ssh });
+  }
   return r;
 }

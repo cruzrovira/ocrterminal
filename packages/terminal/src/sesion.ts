@@ -16,7 +16,24 @@ export function prepararIntegracion(dir: string) {
 
 const rutaWsl = (p: string) => p.replace(/^([A-Za-z]):/, (_, d: string) => `/mnt/${d.toLowerCase()}`).replaceAll('\\', '/');
 
-export function argumentos(shell: Shell, dir: string, cwd: string): string[] {
+/**
+ * Orden que prepara la integración en el servidor SSH, sin instalar nada: el script viaja en la orden y se borra al leerlo.
+ * El secreto va dentro, codificado; `exec` hace que la orden deje de verse en la lista de procesos remota.
+ */
+export function ordenRemota(secreto: string, cwd: string | null): string {
+  const b64 = (t: string) => Buffer.from(t).toString('base64');
+  const script = `${cwd ? `cd '${cwd.replaceAll("'", "'\\''")}' 2>/dev/null\n` : ''}export TERM_PROGRAM=ocrterminal COLORTERM=truecolor
+if bash -c '[ "\${BASH_VERSINFO[0]}\${BASH_VERSINFO[1]}" -ge 44 ]' 2>/dev/null && f=$(mktemp); then
+  echo ${b64(`rm -f -- "$OCR_RC"; unset OCR_RC\n${sh.replaceAll('\r\n', '\n')}`)} | base64 -d > "$f"
+  OCR_RC="$f" OCR_SECRETO=${secreto} exec bash --rcfile "$f" -i
+fi
+exec "\${SHELL:-sh}" -l
+`;
+  return `exec sh -c 'eval "$(echo ${b64(script)} | base64 -d)"'`;
+}
+
+export function argumentos(shell: Shell, dir: string, cwd: string, secreto = ''): string[] {
+  if (shell.tipo === 'ssh') return ['-t', '--', shell.servidor!, ordenRemota(secreto, cwd.startsWith('/') ? cwd : null)];
   if (shell.tipo === 'bash') return ['--rcfile', path.join(dir, 'bash.sh').replaceAll('\\', '/'), '-i'];
   if (shell.tipo === 'wsl') return ['-d', shell.distro!, '--cd', cwd, '--exec', 'bash', '--rcfile', rutaWsl(path.join(dir, 'bash.sh')), '-i'];
   // Se carga como texto para no cambiar la política de ejecución del usuario.
@@ -33,14 +50,15 @@ export interface SesionPty {
 
 export function abrirSesion({ shell, cols, rows, cwd, dirIntegracion }: OpcionesSesion): SesionPty {
   const secreto = randomBytes(16).toString('hex');
-  // En WSL la carpeta es una ruta de Linux que Windows no puede comprobar.
-  const linux = shell.tipo === 'wsl' && cwd?.startsWith('/') ? cwd : null;
+  // En WSL y SSH la carpeta es una ruta de Linux que Windows no puede comprobar.
+  const linux = (shell.tipo === 'wsl' || shell.tipo === 'ssh') && cwd?.startsWith('/') ? cwd : null;
   const dir = cwd && !linux && existsSync(cwd) ? cwd : os.homedir();
   const env: Record<string, string | undefined> = { ...process.env, OCR_SECRETO: secreto, TERM_PROGRAM: 'ocrterminal', COLORTERM: 'truecolor', TERM: 'xterm-256color' };
   for (const k of Object.keys(env)) if (/^(ELECTRON_|VITE_|CLAUDECODE$|CLAUDE_CODE_)/i.test(k)) delete env[k];
+  if (shell.tipo === 'ssh') delete env.OCR_SECRETO;
   if (shell.tipo === 'wsl') env.WSLENV = `${env.WSLENV ? `${env.WSLENV}:` : ''}OCR_SECRETO:TERM_PROGRAM:COLORTERM`;
   // useConptyDll: el ConPTY de Windows añade espacios al final de algunas líneas (ver spikes/fase-0).
-  const p = pty.spawn(shell.ruta, argumentos(shell, dirIntegracion, linux ?? dir), { name: 'xterm-256color', cols, rows, cwd: dir, env, useConptyDll: true });
+  const p = pty.spawn(shell.ruta, argumentos(shell, dirIntegracion, linux ?? dir, secreto), { name: 'xterm-256color', cols, rows, cwd: dir, env, useConptyDll: true });
   let vivo = true;
   p.onExit(() => { vivo = false; });
   return {

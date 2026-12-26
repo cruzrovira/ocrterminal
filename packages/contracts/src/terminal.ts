@@ -1,5 +1,5 @@
-export type TipoShell = 'pwsh' | 'powershell' | 'bash' | 'wsl';
-export interface Shell { id: string; nombre: string; tipo: TipoShell; ruta: string; distro?: string }
+export type TipoShell = 'pwsh' | 'powershell' | 'bash' | 'wsl' | 'ssh';
+export interface Shell { id: string; nombre: string; tipo: TipoShell; ruta: string; distro?: string; /** Nombre del servidor en ~/.ssh/config. */ servidor?: string }
 
 export interface Bloque {
   id: string;

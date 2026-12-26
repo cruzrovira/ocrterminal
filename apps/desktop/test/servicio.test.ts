@@ -3,7 +3,7 @@ import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
-import { leerAjustes, type EventoAgente } from '@ocr/contracts';
+import { leerAjustes, type EventoAgente, type Shell } from '@ocr/contracts';
 import { detectarShells } from '@ocr/terminal/nodo';
 import { afterEach, expect, test } from 'vitest';
 import { abrirBase } from '../src/main/historial.ts';
@@ -20,14 +20,14 @@ const uso = (nombre: string, a: object) => trozo({ tool_calls: [{ index: 0, id: 
 const texto = (t: string) => trozo({ content: t }) + trozo({}, 'stop') + 'data: [DONE]\n\n';
 
 /** Servicio completo contra un endpoint local compatible con OpenAI. */
-async function montar(respuestas: string[], espera = 0) {
+async function montar(respuestas: string[], espera = 0, shell?: Shell) {
   const recibido: { messages: { role: string; content: string }[]; tools?: { function: { name: string } }[] }[] = [];
   const s = http.createServer((q, r) => { let c = ''; q.on('data', (d) => (c += d)); q.on('end', () => { if (q.url!.endsWith('/models')) return r.end('{"data":[{"id":"m1"}]}'); recibido.push(JSON.parse(c)); setTimeout(() => r.writeHead(200, { 'content-type': 'text/event-stream' }).end(respuestas.shift() ?? texto('fin')), espera); }); });
   await new Promise<void>((ok) => s.listen(0, '127.0.0.1', ok)); cerrar.push(() => { s.closeAllConnections(); s.close(); });
   const datos = mkdtempSync(path.join(os.tmpdir(), 'ocr-srv-')), base = abrirBase(path.join(datos, 'x.db')); cerrar.push(() => base.close());
   const ajustes = leerAjustes({ compatibles: [{ id: 'l', nombre: 'Local', url: `http://127.0.0.1:${(s.address() as AddressInfo).port}/v1` }] });
   const credenciales = new Credenciales(path.join(datos, 'c.json'), cifrador), conversaciones = new Conversaciones(base), eventos: EventoAgente[] = [];
-  const ia = new ServicioIa({ credenciales, conversaciones, datos, ajustes: () => ajustes, mcp: new ServiciosMcp({ servidores: () => [], credenciales }), chatgpt: { conectada: false } as CuentaChatGPT, shell: async () => (await detectarShells())[0], emitir: (_id, e) => eventos.push(e) });
+  const ia = new ServicioIa({ credenciales, conversaciones, datos, ajustes: () => ajustes, mcp: new ServiciosMcp({ servidores: () => [], credenciales }), chatgpt: { conectada: false } as CuentaChatGPT, shell: async () => shell ?? (await detectarShells())[0], emitir: (_id, e) => eventos.push(e) });
   const hasta = async (f: () => boolean) => { for (let i = 0; !f(); i++) { if (i > 300) throw new Error(`Tiempo agotado: ${JSON.stringify(eventos)}`); await new Promise((r) => setTimeout(r, 20)); } };
   const enviar = (cwd: string, o: object = {}) => { eventos.length = 0; return ia.enviar({ proveedor: 'compatible:l', modelo: 'm1', texto: 'Hola\nmás', adjuntos: [], cwd, ...o }); };
   const fin = () => hasta(() => eventos.some((e) => e.tipo === 'fin' || e.tipo === 'error')), permiso = async () => { await hasta(() => eventos.some((e) => e.tipo === 'permiso')); return eventos.find((e) => e.tipo === 'permiso')!.solicitud; };
@@ -54,4 +54,8 @@ test('borrar una conversación en curso no la recrea', async () => {
 test('el modo plan solo ofrece herramientas de lectura', async () => {
   const { enviar, fin, recibido, carpeta } = await montar([texto('plan')]); await enviar(carpeta(), { modo: 'plan' }); await fin();
   const n = recibido[0]!.tools!.map((t) => t.function.name); expect(n).toContain('leer_archivo'); expect(n.some((x) => /editar|escribir|ejecutar|mcp/.test(x))).toBe(false); expect(recibido[0]!.messages[0]!.content).toContain('MODO PLAN');
+});
+test('en un panel SSH el agente no tiene herramientas sobre este equipo', async () => {
+  const { enviar, fin, recibido } = await montar([texto('ok')], 0, { id: 'ssh:x', nombre: 'SSH · x', tipo: 'ssh', ruta: 'ssh.exe', servidor: 'x' }); await enviar('/home/u'); await fin();
+  expect(recibido[0]!.tools ?? []).toEqual([]); expect(recibido[0]!.messages[0]!.content).toContain('SSH');
 });

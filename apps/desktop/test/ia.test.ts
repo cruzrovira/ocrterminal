@@ -79,7 +79,7 @@ describe('cuenta de ChatGPT', () => {
 test('sin cifrado disponible no se guarda nada', () => {
   const f = archivo(); expect(() => new Credenciales(f, { ...cifrador, isEncryptionAvailable: () => false }).guardar('x', 'secreto')).toThrow(); expect(new Credenciales(f, cifrador).leer('x')).toBeNull();
 });
-describe.each((await detectarShells()).filter((s) => s.tipo !== 'wsl'))('comandos del agente en $nombre', (shell) => {
+describe.each((await detectarShells()).filter((s) => s.tipo !== 'wsl' && s.tipo !== 'ssh'))('comandos del agente en $nombre', (shell) => {
   const bash = shell.tipo === 'bash', senal = () => new AbortController().signal, cwd = mkdtempSync(path.join(os.tmpdir(), 'ocr-cmd-'));
   test('salida con tildes y código', async () => {
     expect(await ejecutarComando(shell, cwd, 'echo "acción ñ"', senal())).toEqual({ salida: 'acción ñ', codigo: 0 });
