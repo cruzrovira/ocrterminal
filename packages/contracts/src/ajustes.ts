@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { esquemaPermisos } from './ia.ts';
+import { esquemaServidorMcp } from './mcp.ts';
 
 export const IDIOMAS = ['es', 'en'] as const;
 export type Idioma = (typeof IDIOMAS)[number];
@@ -21,6 +22,7 @@ export const esquemaAjustes = z.object({
   comandosProhibidos: z.array(z.string().min(1)).catch(['rm -rf /', 'format ', 'diskpart', 'Remove-Item -Recurse C:\\', 'git push --force', 'shutdown']),
   /** Endpoints compatibles con OpenAI (OpenRouter, Ollama…). La clave se guarda aparte, cifrada. */
   compatibles: z.array(z.object({ id: z.string().regex(/^[\w-]+$/), nombre: z.string().min(1), url: z.url({ protocol: /^https?$/ }) })).catch([]),
+  mcp: z.array(esquemaServidorMcp).catch([]),
 });
 export type Ajustes = z.infer<typeof esquemaAjustes>;
 export const leerAjustes = (v: unknown): Ajustes => esquemaAjustes.parse(typeof v === 'object' && v ? v : {});

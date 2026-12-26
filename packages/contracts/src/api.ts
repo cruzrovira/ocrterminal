@@ -1,6 +1,7 @@
 import type { Ajustes } from './ajustes.ts';
 import type { Conversacion, Envio, EstadoProveedor, EventoAgente, Modelo, ProveedorId, RespuestaPermiso, ResumenConversacion } from './ia.ts';
 import type { Completado, DatosWorkflow, Notebook, ResumenNotebook, Workflow } from './productividad.ts';
+import type { ServidorMcp, Skill } from './mcp.ts';
 import type { Bloque, EntradaHistorial, NuevaSesion, Sesion, Shell } from './terminal.ts';
 
 export type Quitar = () => void;
@@ -44,6 +45,15 @@ export interface ApiOcr {
     conversaciones(): Promise<ResumenConversacion[]>;
     abrir(id: string): Promise<Conversacion | null>;
     borrar(id: string): Promise<void>;
+    /** Se invocan escribiendo «/nombre» al inicio del mensaje. */
+    skills(cwd: string | null): Promise<Skill[]>;
+  };
+  mcp: {
+    /** Crea o sustituye. `secretos` son los valores nuevos; los que falten conservan el guardado. */
+    guardar(s: ServidorMcp, secretos: Record<string, string>): Promise<void>;
+    borrar(id: string): Promise<void>;
+    /** Conecta y devuelve los nombres de sus herramientas. */
+    probar(id: string): Promise<string[]>;
   };
   completar(linea: string, cwd: string | null): Promise<Completado>;
   workflows: {

@@ -60,6 +60,6 @@ export type EventoAgente =
   | { tipo: 'error'; codigo: CodigoErrorIa; mensaje: string };
 
 export interface Adjunto { tipo: 'bloque' | 'archivo'; titulo: string; contenido: string }
-export interface Envio { conversacionId?: string; proveedor: ProveedorId; modelo: string; texto: string; adjuntos: Adjunto[]; cwd: string | null }
+export interface Envio { conversacionId?: string; proveedor: ProveedorId; modelo: string; texto: string; adjuntos: Adjunto[]; cwd: string | null; /** En 'plan' el agente solo lee y termina con un plan. */ modo?: 'normal' | 'plan' }
 export interface ResumenConversacion { id: string; titulo: string; proveedor: ProveedorId; modelo: string; actualizada: number }
 export interface Conversacion extends ResumenConversacion { mensajes: Mensaje[]; cwd: string | null }

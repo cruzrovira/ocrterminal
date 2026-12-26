@@ -1,6 +1,6 @@
 import { app, BrowserWindow, clipboard, ipcMain, safeStorage, shell, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron';
 import path from 'node:path';
-import { ErrorIa, errorATexto, type Ajustes, type Bloque, type DatosWorkflow, type Envio, type NuevaSesion, type ProveedorId, type RespuestaPermiso } from '@ocr/contracts';
+import { ErrorIa, errorATexto, esquemaServidorMcp, type Ajustes, type Bloque, type DatosWorkflow, type Envio, type NuevaSesion, type ProveedorId, type RespuestaPermiso, type ServidorMcp } from '@ocr/contracts';
 import { crearTraductor } from '@ocr/i18n';
 import { prepararIntegracion } from '@ocr/terminal/nodo';
 import { AlmacenAjustes } from './ajustes.ts';
@@ -9,6 +9,7 @@ import { completar } from './completar.ts';
 import { CuentaChatGPT } from './ia/chatgpt.ts';
 import { Conversaciones } from './ia/conversaciones.ts';
 import { Credenciales } from './ia/credenciales.ts';
+import { ServiciosMcp } from './ia/mcp.ts';
 import { ServicioIa } from './ia/servicio.ts';
 import { abrirBase, Historial } from './historial.ts';
 import { Sesiones } from './sesiones.ts';
@@ -43,12 +44,14 @@ void app.whenReady().then(() => {
   const escuchar = <A extends unknown[]>(canal: string, f: (...a: A) => void) => ipcMain.on(canal, (e, ...a) => { if (propia(e)) f(...(a as A)); });
 
   responder('ajustes:leer', () => ajustes.leer());
-  responder('ajustes:guardar', (c: Partial<Ajustes>) => {
+  const guardarAjustes = (c: Partial<Ajustes>) => {
     const antes = ajustes.leer(), nuevos = ajustes.guardar(c);
     if (antes.desenfoque !== nuevos.desenfoque) aplicarFondo(win, nuevos.desenfoque);
     win.webContents.send('ajustes:cambio', nuevos);
     return nuevos;
-  });
+  };
+  // Los servidores MCP ejecutan programas: solo se cambian por su propio canal.
+  responder('ajustes:guardar', ({ mcp: _mcp, ...c }: Partial<Ajustes>) => guardarAjustes(c));
   responder('terminal:shells', () => sesiones.shells());
   responder('terminal:crear', (o: NuevaSesion) => sesiones.crear(win.webContents, o, ajustes.leer().shell));
   escuchar('terminal:escribir', (id: string, d: string) => sesiones.escribir(id, d));
@@ -60,8 +63,9 @@ void app.whenReady().then(() => {
     credenciales, abrir: (url) => shell.openExternal(url),
     paginaFinal: () => { const { idioma } = ajustes.leer(); return `<!doctype html><html lang="${idioma}"><meta charset="utf-8"><title>ocrterminal</title><p>${crearTraductor(idioma).t('ia.vuelve')}</p></html>`; },
   });
+  const mcp = new ServiciosMcp({ servidores: () => ajustes.leer().mcp, credenciales });
   const ia = new ServicioIa({
-    credenciales, chatgpt, conversaciones: new Conversaciones(base), ajustes: () => ajustes.leer(), shell: () => sesiones.preferida(ajustes.leer().shell),
+    mcp, datos, credenciales, chatgpt, conversaciones: new Conversaciones(base), ajustes: () => ajustes.leer(), shell: () => sesiones.preferida(ajustes.leer().shell),
     emitir: (id, e) => { if (!win.isDestroyed()) win.webContents.send('ia:evento', id, e); },
   });
   const responderIa = <A extends unknown[]>(canal: string, f: (...a: A) => unknown) => responder(`ia:${canal}`, async (...a: A) => { try { return await f(...a); } catch (e) { throw e instanceof ErrorIa ? new Error(errorATexto(e)) : e; } });
@@ -74,6 +78,14 @@ void app.whenReady().then(() => {
   responderIa('conversaciones', () => ia.conversaciones());
   responderIa('abrir', (id: string) => ia.abrir(id));
   responderIa('borrar', (id: string) => ia.borrar(id));
+  responderIa('skills', (cwd: string | null) => ia.skills(cwd));
+  responderIa('mcp-guardar', async (s: ServidorMcp, secretos: Record<string, string>) => {
+    const nuevo = esquemaServidorMcp.parse(s);
+    await mcp.cambiar(nuevo, secretos);
+    guardarAjustes({ mcp: [...ajustes.leer().mcp.filter((x) => x.id !== nuevo.id), nuevo] });
+  });
+  responderIa('mcp-borrar', async (id: string) => { await mcp.quitar(id); guardarAjustes({ mcp: ajustes.leer().mcp.filter((x) => x.id !== id) }); });
+  responderIa('mcp-probar', (id: string) => mcp.probar(id));
   escuchar('ia:permiso', (id: string, s: string, r: RespuestaPermiso) => ia.responderPermiso(id, s, r));
   escuchar('ia:cancelar', (id: string) => ia.cancelar(id));
   const biblioteca = new Biblioteca(datos);
@@ -99,7 +111,7 @@ void app.whenReady().then(() => {
   win.webContents.on('will-navigate', (e) => e.preventDefault());
   // Al recargar la interfaz, las sesiones anteriores quedarían huérfanas.
   win.webContents.on('did-start-loading', () => { sesiones.cerrarTodas(); ia.cancelarTodo(); });
-  win.on('closed', () => { sesiones.cerrarTodas(); ia.cancelarTodo(); });
+  win.on('closed', () => { sesiones.cerrarTodas(); ia.cancelarTodo(); void mcp.cerrarTodo(); });
 
   if (process.env.ELECTRON_RENDERER_URL) void win.loadURL(process.env.ELECTRON_RENDERER_URL);
   else void win.loadFile(path.join(import.meta.dirname, '../renderer/index.html'));

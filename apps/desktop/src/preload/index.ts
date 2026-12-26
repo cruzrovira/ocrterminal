@@ -18,8 +18,9 @@ const api: ApiOcr = {
   ia: {
     proveedores: pedir('ia:proveedores'), guardarClave: pedir('ia:clave'), conectarCuenta: pedir('ia:cuenta'), desconectar: pedir('ia:desconectar'),
     modelos: pedir('ia:modelos'), enviar: pedir('ia:enviar'), responderPermiso: enviar('ia:permiso'), cancelar: enviar('ia:cancelar'),
-    alEvento: suscribir('ia:evento'), conversaciones: pedir('ia:conversaciones'), abrir: pedir('ia:abrir'), borrar: pedir('ia:borrar'),
+    alEvento: suscribir('ia:evento'), conversaciones: pedir('ia:conversaciones'), abrir: pedir('ia:abrir'), borrar: pedir('ia:borrar'), skills: pedir('ia:skills'),
   },
+  mcp: { guardar: pedir('ia:mcp-guardar'), borrar: pedir('ia:mcp-borrar'), probar: pedir('ia:mcp-probar') },
   completar: pedir('completar'),
   workflows: { listar: pedir('workflows:listar'), guardar: pedir('workflows:guardar'), borrar: pedir('workflows:borrar') },
   notebooks: { listar: pedir('notebooks:listar'), abrir: pedir('notebooks:abrir'), guardar: pedir('notebooks:guardar'), borrar: pedir('notebooks:borrar') },

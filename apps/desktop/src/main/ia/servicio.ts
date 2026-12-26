@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import os from 'node:os';
 import { crearAnthropic, crearCompatible, crearHerramientas, crearOpenAI, ejecutarAgente, promptSistema } from '@ocr/agents';
 import { ErrorIa, type AgentProvider, type Ajustes, type Conversacion, type Envio, type EstadoProveedor, type EventoAgente, type Modelo, type ProveedorId, type RespuestaPermiso, type Shell } from '@ocr/contracts';
+import { expandirSkill, herramientaSkill, instruccionPlan, LECTURA, reglas, skills } from './contexto.ts';
+import type { ServiciosMcp } from './mcp.ts';
 import type { CuentaChatGPT } from './chatgpt.ts';
 import { ejecutarComando } from './comandos.ts';
 import type { Conversaciones } from './conversaciones.ts';
@@ -12,11 +14,14 @@ interface ClaveGuardada { clave: string; origen?: string }
 interface Curso { control: AbortController; permisos: Map<string, (r: RespuestaPermiso) => void> }
 export interface OpcionesIa {
   credenciales: Credenciales; chatgpt: CuentaChatGPT; conversaciones: Conversaciones; ajustes: () => Ajustes;
+  mcp: ServiciosMcp; datos: string;
   shell: () => Promise<Shell | undefined>; emitir: (conversacionId: string, e: EventoAgente) => void;
 }
 
 export class ServicioIa {
   private readonly cursos = new Map<string, Curso>();
+  /** Permisos «para esta sesión», por conversación. No se guardan en disco. */
+  private readonly concedidos = new Map<string, Set<string>>();
   constructor(private readonly o: OpcionesIa) {}
 
   proveedores(): EstadoProveedor[] {
@@ -65,27 +70,31 @@ export class ServicioIa {
     const adjuntos = e.adjuntos.map((a) => `<adjunto tipo="${a.tipo}" titulo=${JSON.stringify(a.titulo)}>\n${a.contenido}\n</adjunto>`);
     const c: Conversacion = previa ?? { id, titulo: e.texto.trim().split('\n')[0]!.slice(0, 80), proveedor: e.proveedor, modelo: e.modelo, cwd: e.cwd, actualizada: 0, mensajes: [] };
     Object.assign(c, { proveedor: e.proveedor, modelo: e.modelo, actualizada: Date.now() });
-    c.mensajes.push({ rol: 'usuario', partes: [{ tipo: 'texto', texto: [...adjuntos, e.texto].join('\n\n') }] });
+    c.mensajes.push({ rol: 'usuario', partes: [{ tipo: 'texto', texto: [...adjuntos, expandirSkill(e.texto, skills(e.cwd ?? c.cwd ?? os.homedir()))].join('\n\n') }] });
     this.o.conversaciones.guardar(c);
     // Se responde antes de empezar para que la interfaz conozca el identificador al llegar los eventos.
-    setImmediate(() => void this.correr(proveedor, c, curso, e.cwd ?? c.cwd ?? os.homedir()));
+    setImmediate(() => void this.correr(proveedor, c, curso, e.cwd ?? c.cwd ?? os.homedir(), e.modo === 'plan'));
     return { conversacionId: id };
   }
 
-  private async correr(proveedor: AgentProvider, c: Conversacion, curso: Curso, cwd: string) {
+  private async correr(proveedor: AgentProvider, c: Conversacion, curso: Curso, cwd: string, plan: boolean) {
     const emitir = (ev: EventoAgente) => this.o.emitir(c.id, ev), ajustes = this.o.ajustes(), senal = curso.control.signal;
     try {
       const shell = await this.o.shell();
+      const locales = crearHerramientas({ raiz: cwd, ejecutar: (cmd, s) => { if (!shell) throw new Error('No hay ninguna shell'); return ejecutarComando(shell, cwd, cmd, s); } });
+      const disponibles = [...locales, ...herramientaSkill(skills(cwd), ajustes.idioma), ...(plan ? [] : await this.o.mcp.herramientas())];
+      const propias = reglas(cwd, this.o.datos);
+      const sistema = [promptSistema({ cwd, shell: shell?.nombre ?? '', idioma: ajustes.idioma }), plan && instruccionPlan(ajustes.idioma), propias && `<reglas>\n${propias}\n</reglas>`].filter(Boolean).join('\n\n');
+      const concedidos = this.concedidos.get(c.id) ?? new Set<string>(); this.concedidos.set(c.id, concedidos);
       const nuevos = await ejecutarAgente({
-        proveedor, modelo: c.modelo, sistema: promptSistema({ cwd, shell: shell?.nombre ?? '', idioma: ajustes.idioma }), mensajes: c.mensajes,
-        herramientas: crearHerramientas({ raiz: cwd, ejecutar: (cmd, s) => { if (!shell) throw new Error('No hay ninguna shell'); return ejecutarComando(shell, cwd, cmd, s); } }),
+        proveedor, modelo: c.modelo, sistema, mensajes: c.mensajes, concedidos,
+        herramientas: plan ? disponibles.filter((h) => LECTURA.has(h.nombre)) : disponibles,
         permisos: ajustes.permisos, comandosProhibidos: ajustes.comandosProhibidos, senal, emitir,
         pedirPermiso: (s) => new Promise((ok) => {
           const cerrar = (r: RespuestaPermiso) => { curso.permisos.delete(s.id); ok(r); };
           if (senal.aborted) return cerrar('denegar');
           curso.permisos.set(s.id, cerrar);
           senal.addEventListener('abort', () => cerrar('denegar'), { once: true });
-          emitir({ tipo: 'permiso', solicitud: s });
         }),
       });
       this.o.conversaciones.guardar({ ...c, mensajes: [...c.mensajes, ...nuevos], actualizada: Date.now() });
@@ -98,5 +107,6 @@ export class ServicioIa {
   cancelarTodo() { for (const id of [...this.cursos.keys()]) this.cancelar(id); }
   conversaciones() { return this.o.conversaciones.listar(); }
   abrir(id: string) { return this.o.conversaciones.abrir(id); }
-  borrar(id: string) { this.cancelar(id); this.o.conversaciones.borrar(id); }
+  skills(cwd: string | null) { return skills(cwd ?? os.homedir()).map(({ nombre, descripcion, origen }) => ({ nombre, descripcion, origen })); }
+  borrar(id: string) { this.cancelar(id); this.concedidos.delete(id); this.o.conversaciones.borrar(id); }
 }
