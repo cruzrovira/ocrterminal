@@ -1,0 +1,25 @@
+:root{--opacidad:.85;--fondo:16 18 24;--texto:#e6e8ec;--linea:#ffffff1f;--acento:#6fa8ff;--bien:#4cc38a;--mal:#ff6b6b;--superficie:#232732;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;font:13px "Segoe UI",sans-serif;color:var(--texto)}
+#raiz{height:100%;display:flex;flex-direction:column;background:rgb(var(--fondo)/var(--opacidad))}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acento);outline-offset:-2px}
+.barra{display:flex;align-items:center;height:38px;padding-left:14px;-webkit-app-region:drag;border-bottom:1px solid var(--linea)}
+.controles{margin-left:auto;-webkit-app-region:no-drag}
+.controles button{width:44px;height:37px;border:0;background:none}
+.controles button:hover{background:#ffffff22}
+main{position:relative;flex:1;min-height:0;display:flex}
+.terminal{position:relative;flex:1;min-width:0;margin:6px 8px 8px}
+.lienzo{position:absolute;inset:0 0 0 12px}
+.xterm .xterm-viewport,.xterm .xterm-scrollable-element{background:transparent!important}
+.xterm-viewport{scrollbar-width:thin;scrollbar-color:#ffffff40 transparent}
+.marcos{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5}
+.bloque{position:absolute;left:0;right:14px;border-left:3px solid var(--acento);border-top:1px solid var(--linea)}
+.bloque.bien{border-left-color:var(--bien)}
+.bloque.mal{border-left-color:var(--mal);background:rgb(255 77 77/.07)}
+.bloque button{position:absolute;right:4px;top:3px;pointer-events:auto;border:0;border-radius:4px;padding:2px 8px;font-size:11px;background:#3a4150}
+.aviso{position:absolute;bottom:8px;left:50%;translate:-50%;margin:0;padding:6px 14px;border-radius:6px;background:var(--superficie);z-index:6}
+.panel{width:280px;padding:14px 18px;border-left:1px solid var(--linea);background:rgb(35 39 50/.6);overflow:auto}
+.panel h2{margin:0 0 12px;font-size:15px}
+.panel label{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0}
+.panel select{background:var(--superficie);border:1px solid var(--linea);border-radius:5px;padding:4px 8px}

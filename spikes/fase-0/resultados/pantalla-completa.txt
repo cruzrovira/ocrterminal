@@ -1,0 +1,12 @@
+
+BIEN  vim: sin marcos de bloque encima
+BIEN  claude: dibuja su interfaz → {"buffer":"normal","confianza":true}
+BIEN  vim: se adapta al nuevo tamaño → tam 94 26
+BIEN  vim: guarda tildes y eñes → mañana, acción
+BIEN  vim: vuelve a la pantalla normal con código 0 → 0
+BIEN  vim: no ensucia el bloque
+BIEN  vim: el bloque anterior sigue intacto
+BIEN  claude: sigue dibujada tras redimensionar
+BIEN  claude: al salir cierra su bloque → 130
+BIEN  la terminal sigue funcionando después
+10/10 comprobaciones correctas

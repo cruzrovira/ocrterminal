@@ -1,0 +1,9 @@
+packages:
+  - packages/*
+  - apps/*
+# Ningún paquete ejecuta scripts al instalarse. node-pty trae binarios compilados y
+# Electron se descarga con scripts/preparar.mjs para elegir la arquitectura real del equipo.
+allowBuilds:
+  electron: false
+  esbuild: false
+  node-pty: false

@@ -1,0 +1,19 @@
+import { crearTraductor } from '@ocr/i18n';
+import { createRoot } from 'react-dom/client';
+import { I18nextProvider } from 'react-i18next';
+import '@xterm/xterm/css/xterm.css';
+import './estilos.css';
+import { App } from './App.tsx';
+import { usarAjustes } from './estado/ajustes.ts';
+
+const inicial = await window.ocr.ajustes.leer();
+const traductor = crearTraductor(inicial.idioma);
+const aplicar = (a: typeof inicial) => {
+  usarAjustes.setState(a);
+  document.documentElement.lang = a.idioma;
+  document.documentElement.style.setProperty('--opacidad', String(a.opacidad / 100));
+  if (traductor.language !== a.idioma) void traductor.changeLanguage(a.idioma);
+};
+aplicar(inicial);
+window.ocr.ajustes.alCambiar(aplicar);
+createRoot(document.getElementById('raiz')!).render(<I18nextProvider i18n={traductor}><App /></I18nextProvider>);

@@ -1,0 +1,28 @@
+{
+  "name": "ocrterminal",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.18.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "preparar": "node scripts/preparar.mjs",
+    "dev": "pnpm preparar && pnpm --filter @ocr/desktop dev",
+    "build": "pnpm --filter @ocr/desktop build",
+    "tipos": "tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "pnpm build && playwright test",
+    "verificar": "node scripts/verificar.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "^24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}

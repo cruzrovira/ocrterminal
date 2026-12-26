@@ -1,0 +1,43 @@
+
+
+== opaca · Electron 45.8.2 arm64 · escala 2
+{"opacidad 0":0,"opacidad 70":0,"opacidad 100":0,"normal":0,"sin foco":0,"movida":0,"redimensionada":0,"contraste de rayas":0,"maximizada":0,"restaurada":0,"fps":121} {"esquina":"True","borde":"True","maximizable":"True","isMaximized":true,"respetaBarra":true,"restauraTam":true}
+BIEN  opaca: opacidad 100 = opaco → 0
+BIEN  opaca: redimensionable y maximizable → {"esquina":"True","borde":"True","maximizable":"True","isMaximized":true,"respetaBarra":true,"restauraTam":true}
+
+== transparente · Electron 45.8.2 arm64 · escala 2
+BIEN  casilla de desenfoque: activar y desactivar → {"con1":0,"sin1":76}
+BIEN  activar desenfoque en vivo → {"sin":76}
+volver a sin desenfoque [con, después, rojo]: {"none":[0,0,17],"none + color":[0,76,147],"auto + color":[0,76,147],"none + ocultar/mostrar":[0,0,17]}
+{"opacidad 0":0.87,"opacidad 70":0.26,"opacidad 100":0,"normal":0.52,"sin foco":0.52,"movida":0.52,"redimensionada":0.52,"contraste de rayas":76,"maximizada":0.52,"restaurada":0.52,"fps":121} {"esquina":"True","borde":"False","maximizable":"True","isMaximized":true,"respetaBarra":true,"restauraTam":true}
+BIEN  transparente: se ve el fondo · normal → 0.52
+BIEN  transparente: se ve el fondo · sin foco → 0.52
+BIEN  transparente: se ve el fondo · movida → 0.52
+BIEN  transparente: se ve el fondo · redimensionada → 0.52
+BIEN  transparente: se ve el fondo · maximizada → 0.52
+BIEN  transparente: se ve el fondo · restaurada → 0.52
+BIEN  transparente: opacidad 100 = opaco → 0
+BIEN  transparente: redimensionable y maximizable → {"esquina":"True","borde":"False","maximizable":"True","isMaximized":true,"respetaBarra":true,"restauraTam":true}
+
+== acrilico · Electron 45.8.2 arm64 · escala 2
+{"opacidad 0":0.81,"opacidad 70":0.24,"opacidad 100":0,"normal":0.49,"sin foco":0,"movida":0.49,"redimensionada":0.49,"contraste de rayas":0,"maximizada":0.49,"restaurada":0.49,"fps":121} {"esquina":"True","borde":"True","maximizable":"True","isMaximized":true,"respetaBarra":true,"restauraTam":true}
+BIEN  acrilico: se ve el fondo · normal → 0.49
+FALLA acrilico: se ve el fondo · sin foco → 0
+BIEN  acrilico: se ve el fondo · movida → 0.49
+BIEN  acrilico: se ve el fondo · redimensionada → 0.49
+BIEN  acrilico: se ve el fondo · maximizada → 0.49
+BIEN  acrilico: se ve el fondo · restaurada → 0.49
+BIEN  acrilico: opacidad 100 = opaco → 0
+BIEN  acrilico: redimensionable y maximizable → {"esquina":"True","borde":"True","maximizable":"True","isMaximized":true,"respetaBarra":true,"restauraTam":true}
+
+== mixta · Electron 45.8.2 arm64 · escala 2
+{"opacidad 0":0.81,"opacidad 70":0.24,"opacidad 100":0,"normal":0.49,"sin foco":0.49,"movida":0.49,"redimensionada":0.49,"contraste de rayas":0,"maximizada":0.49,"restaurada":0.49,"fps":121} {"esquina":"True","borde":"False","maximizable":"True","isMaximized":true,"respetaBarra":true,"restauraTam":true}
+BIEN  mixta: se ve el fondo · normal → 0.49
+BIEN  mixta: se ve el fondo · sin foco → 0.49
+BIEN  mixta: se ve el fondo · movida → 0.49
+BIEN  mixta: se ve el fondo · redimensionada → 0.49
+BIEN  mixta: se ve el fondo · maximizada → 0.49
+BIEN  mixta: se ve el fondo · restaurada → 0.49
+BIEN  mixta: opacidad 100 = opaco → 0
+BIEN  mixta: redimensionable y maximizable → {"esquina":"True","borde":"False","maximizable":"True","isMaximized":true,"respetaBarra":true,"restauraTam":true}
+27/28 comprobaciones correctas

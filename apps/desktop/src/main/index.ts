@@ -1,0 +1,70 @@
+import { app, BrowserWindow, clipboard, ipcMain, shell, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron';
+import path from 'node:path';
+import type { Ajustes, Bloque, NuevaSesion } from '@ocr/contracts';
+import { prepararIntegracion } from '@ocr/terminal/nodo';
+import { AlmacenAjustes } from './ajustes.ts';
+import { abrirBase, Historial } from './historial.ts';
+import { Sesiones } from './sesiones.ts';
+
+// Las pruebas usan una carpeta de datos propia.
+if (process.env.OCR_DATOS) app.setPath('userData', process.env.OCR_DATOS);
+app.setAppUserModelId('ocrterminal');
+
+const aplicarFondo = (w: BrowserWindow, desenfoque: boolean) => {
+  w.setBackgroundMaterial(desenfoque ? 'acrylic' : 'none');
+  // Sin restablecer el color, la ventana se queda opaca al quitar el material.
+  if (!desenfoque) w.setBackgroundColor('#00000000');
+};
+
+void app.whenReady().then(() => {
+  const datos = app.getPath('userData'), integracion = path.join(datos, 'integracion');
+  prepararIntegracion(integracion);
+  const ajustes = new AlmacenAjustes(path.join(datos, 'ajustes.json'));
+  const historial = new Historial(abrirBase(path.join(datos, 'ocrterminal.db')));
+  const sesiones = new Sesiones(integracion);
+
+  const win = new BrowserWindow({
+    width: 1100, height: 720, minWidth: 480, minHeight: 320, frame: false, transparent: true, backgroundColor: '#00000000', show: false, title: 'ocrterminal',
+    webPreferences: { preload: path.join(import.meta.dirname, '../preload/index.cjs'), sandbox: true, contextIsolation: true, nodeIntegration: false },
+  });
+  aplicarFondo(win, ajustes.leer().desenfoque);
+  win.once('ready-to-show', () => (process.env.OCR_DATOS ? win.showInactive() : win.show()));
+
+  // Solo se atiende al marco principal de nuestra ventana.
+  const propia = (e: IpcMainEvent | IpcMainInvokeEvent) => e.senderFrame === win.webContents.mainFrame;
+  const responder = <A extends unknown[]>(canal: string, f: (...a: A) => unknown) => ipcMain.handle(canal, (e, ...a) => { if (!propia(e)) throw new Error('Origen no permitido'); return f(...(a as A)); });
+  const escuchar = <A extends unknown[]>(canal: string, f: (...a: A) => void) => ipcMain.on(canal, (e, ...a) => { if (propia(e)) f(...(a as A)); });
+
+  responder('ajustes:leer', () => ajustes.leer());
+  responder('ajustes:guardar', (c: Partial<Ajustes>) => {
+    const antes = ajustes.leer(), nuevos = ajustes.guardar(c);
+    if (antes.desenfoque !== nuevos.desenfoque) aplicarFondo(win, nuevos.desenfoque);
+    win.webContents.send('ajustes:cambio', nuevos);
+    return nuevos;
+  });
+  responder('terminal:shells', () => sesiones.shells());
+  responder('terminal:crear', (o: NuevaSesion) => sesiones.crear(win.webContents, o, ajustes.leer().shell));
+  escuchar('terminal:escribir', (id: string, d: string) => sesiones.escribir(id, d));
+  escuchar('terminal:tam', (id: string, c: number, r: number) => sesiones.redimensionar(id, c, r));
+  escuchar('terminal:confirmar', (id: string, n: number) => sesiones.confirmar(id, n));
+  escuchar('terminal:cerrar', (id: string) => sesiones.cerrar(id));
+  responder('historial:guardar', (b: Bloque) => historial.guardar(b));
+  responder('historial:buscar', (t: string, l?: number) => historial.buscar(t, l));
+  responder('portapapeles:copiar', (t: string) => clipboard.writeText(t));
+  responder('portapapeles:pegar', () => clipboard.readText());
+  escuchar('ventana', (a: string) => {
+    if (a === 'cerrar') win.close();
+    else if (a === 'minimizar') win.minimize();
+    else if (a === 'maximizar') { if (win.isMaximized()) win.unmaximize(); else win.maximize(); }
+  });
+
+  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:\/\//.test(url)) void shell.openExternal(url); return { action: 'deny' }; });
+  win.webContents.on('will-navigate', (e) => e.preventDefault());
+  // Al recargar la interfaz, las sesiones anteriores quedarían huérfanas.
+  win.webContents.on('did-start-loading', () => sesiones.cerrarTodas());
+  win.on('closed', () => sesiones.cerrarTodas());
+
+  if (process.env.ELECTRON_RENDERER_URL) void win.loadURL(process.env.ELECTRON_RENDERER_URL);
+  else void win.loadFile(path.join(import.meta.dirname, '../renderer/index.html'));
+});
+app.on('window-all-closed', () => app.quit());

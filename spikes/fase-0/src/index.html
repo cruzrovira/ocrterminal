@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+<title>ocrterminal · fase 0</title>
+<link rel="stylesheet" href="../node_modules/@xterm/xterm/css/xterm.css">
+<style>
+:root{--opacidad:.7;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;font:13px "Segoe UI",sans-serif;color:#e6e8ec}
+body{display:flex;flex-direction:column;background:rgb(16 18 24 / var(--opacidad))}
+header{display:flex;align-items:center;gap:12px;height:38px;padding-left:14px;-webkit-app-region:drag;border-bottom:1px solid #ffffff1c}
+header label{margin-left:auto;display:flex;gap:8px;align-items:center}
+header label,header button{-webkit-app-region:no-drag}
+header button{width:44px;height:38px;border:0;background:none;color:inherit}
+header button:hover{background:#ffffff22}
+main{position:relative;flex:1;min-height:0;margin:6px 8px 8px}
+#term{position:absolute;inset:0 0 0 12px}
+.xterm-viewport{scrollbar-width:thin;scrollbar-color:#ffffff40 transparent}
+.xterm .xterm-viewport,.xterm .xterm-scrollable-element{background:transparent!important}
+#marcos{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5}
+.bloque{position:absolute;left:0;right:14px;border-left:3px solid #6fa8ff;border-top:1px solid #ffffff1f}
+.bloque.bien{border-left-color:#4cc38a}.bloque.mal{border-left-color:#ff6b6b;background:#ff4d4d12}
+.bloque button{position:absolute;right:4px;top:3px;pointer-events:auto;border:0;border-radius:4px;padding:2px 8px;font-size:11px;color:#fff;background:#3a4150}
+</style></head><body>
+<header><strong>ocrterminal</strong><span id="modo"></span>
+<label>Opacidad <input id="opacidad" type="range" min="0" max="100" value="70"></label>
+<label style="margin:0"><input id="desenfoque" type="checkbox"> Desenfoque</label>
+<span><button data-a="minimizar" aria-label="Minimizar">–</button><button data-a="maximizar" aria-label="Maximizar">□</button><button data-a="cerrar" aria-label="Cerrar">✕</button></span></header>
+<main><div id="term"></div><div id="marcos"></div></main>
+<script src="../node_modules/@xterm/xterm/lib/xterm.js"></script>
+<script src="../node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>
+<script src="bloques.js"></script><script src="interfaz.js"></script>
+</body></html>

@@ -1,0 +1,6 @@
+{
+  "ventana": { "minimizar": "Minimize", "maximizar": "Maximize", "cerrar": "Close" },
+  "bloque": { "copiar": "Copy output", "copiado": "Copied", "correcto": "Succeeded", "error": "Error {{codigo}}", "enCurso": "Running", "truncado": "Incomplete output: it exceeded the scrollback" },
+  "terminal": { "terminada": "The session ended with code {{codigo}}", "sinShell": "No supported shell was found" },
+  "ajustes": { "titulo": "Settings", "idioma": "Language", "opacidad": "Opacity", "desenfoque": "Blur", "abrir": "Open settings" }
+}

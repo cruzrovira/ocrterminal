@@ -1,0 +1,19 @@
+
+BIEN  comando y salida → {"comando":"echo hola","salida":"hola","codigo":0,"truncado":false}
+BIEN  código nativo 3 → {"comando":"cmd /c \"echo x & exit 3\"","salida":"x","codigo":3,"truncado":false}
+BIEN  LASTEXITCODE se conserva → {"comando":"echo $LASTEXITCODE","salida":"3","codigo":0,"truncado":false}
+BIEN  error de cmdlet = 1, no 3 → 1
+BIEN  tildes, eñes y emoji → {"comando":"echo \"ñandú, acción, ¿qué? 日本 🚀\"","salida":"ñandú, acción, ¿qué? 日本 🚀","codigo":0,"truncado":false}
+BIEN  salida sin salto final → {"comando":"[Console]::Write(\"sin salto\")","salida":"sin salto","codigo":0,"truncado":false}
+BIEN  salida vacía → {"comando":"$null","salida":"","codigo":0,"truncado":false}
+BIEN  línea larga sin cortes → 300
+BIEN  comando multilínea → {"comando":"if (1) {\necho dos\n}","salida":"dos","codigo":0,"truncado":false}
+BIEN  3000 líneas íntegras → {"lineas":3000,"malas":[]}
+BIEN  Intro vacío no crea bloques
+BIEN  Ctrl+C en cmdlet = 130 → 130
+BIEN  Ctrl+C en programa nativo ≠ 0 → 130
+BIEN  redimensionar durante la salida → {"lineas":40,"inicio":["1","2","3"],"fin":["38","39","40"]}
+BIEN  bloque correcto tras redimensionar → {"comando":"echo después","salida":"después","codigo":0,"truncado":false}
+BIEN  salida mayor que el historial se marca truncada → true
+BIEN  funciona tras cls → {"comando":"echo limpio","salida":"limpio","codigo":0,"truncado":false}
+17/17 comprobaciones correctas

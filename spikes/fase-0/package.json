@@ -1,0 +1,21 @@
+{
+  "name": "ocrterminal-fase-0",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Prueba técnica: bloques y transparencia. Código desechable.",
+  "main": "src/principal.js",
+  "scripts": {
+    "start": "electron . --modo=transparente",
+    "start:acrilico": "electron . --modo=acrilico",
+    "prueba:bloques": "electron pruebas/bloques.js",
+    "prueba:transparencia": "electron pruebas/transparencia.js",
+    "prueba:completa": "electron pruebas/pantalla-completa.js",
+    "preparar:arm64": "node -e \"process.env.ELECTRON_INSTALL_ARCH='arm64';require('./node_modules/electron/install.js')\""
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "0.11.0",
+    "@xterm/xterm": "6.0.0",
+    "electron": "45.8.2",
+    "node-pty": "1.1.0"
+  }
+}
