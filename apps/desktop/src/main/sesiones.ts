@@ -12,9 +12,10 @@ export class Sesiones {
 
   shells() { return (this.lista ??= detectarShells()); }
 
+  async preferida(id?: string | null) { const l = await this.shells(); return l.find((s) => s.id === id) ?? l[0]; }
+
   async crear(wc: WebContents, o: NuevaSesion, preferida: string | null): Promise<Sesion> {
-    const shells = await this.shells();
-    const shell = shells.find((s) => s.id === (o.shellId ?? preferida)) ?? shells[0];
+    const shell = await this.preferida(o.shellId ?? preferida);
     if (!shell) throw new Error('SIN_SHELL');
     const id = randomUUID(), pty = abrirSesion({ shell, cols: o.cols, rows: o.rows, cwd: o.cwd, dirIntegracion: this.dirIntegracion });
     const v = { pty, pendiente: 0, pausada: false };

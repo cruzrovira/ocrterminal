@@ -5,6 +5,7 @@ import type { Bloque, EntradaHistorial } from '@ocr/contracts';
 const MIGRACIONES = [
   `CREATE TABLE historial (id INTEGER PRIMARY KEY, comando TEXT NOT NULL, cwd TEXT, codigo INTEGER, inicio INTEGER NOT NULL, ms INTEGER NOT NULL);
    CREATE INDEX historial_inicio ON historial (inicio DESC);`,
+  `CREATE TABLE conversaciones (id TEXT PRIMARY KEY, titulo TEXT NOT NULL, proveedor TEXT NOT NULL, modelo TEXT NOT NULL, cwd TEXT, actualizada INTEGER NOT NULL, mensajes TEXT NOT NULL);`,
 ];
 
 export function abrirBase(archivo: string) {

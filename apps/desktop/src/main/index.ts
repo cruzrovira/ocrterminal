@@ -1,8 +1,13 @@
-import { app, BrowserWindow, clipboard, ipcMain, shell, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron';
+import { app, BrowserWindow, clipboard, ipcMain, safeStorage, shell, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron';
 import path from 'node:path';
-import type { Ajustes, Bloque, NuevaSesion } from '@ocr/contracts';
+import { ErrorIa, errorATexto, type Ajustes, type Bloque, type Envio, type NuevaSesion, type ProveedorId, type RespuestaPermiso } from '@ocr/contracts';
+import { crearTraductor } from '@ocr/i18n';
 import { prepararIntegracion } from '@ocr/terminal/nodo';
 import { AlmacenAjustes } from './ajustes.ts';
+import { CuentaChatGPT } from './ia/chatgpt.ts';
+import { Conversaciones } from './ia/conversaciones.ts';
+import { Credenciales } from './ia/credenciales.ts';
+import { ServicioIa } from './ia/servicio.ts';
 import { abrirBase, Historial } from './historial.ts';
 import { Sesiones } from './sesiones.ts';
 
@@ -20,7 +25,7 @@ void app.whenReady().then(() => {
   const datos = app.getPath('userData'), integracion = path.join(datos, 'integracion');
   prepararIntegracion(integracion);
   const ajustes = new AlmacenAjustes(path.join(datos, 'ajustes.json'));
-  const historial = new Historial(abrirBase(path.join(datos, 'ocrterminal.db')));
+  const base = abrirBase(path.join(datos, 'ocrterminal.db')), historial = new Historial(base);
   const sesiones = new Sesiones(integracion);
 
   const win = new BrowserWindow({
@@ -48,6 +53,27 @@ void app.whenReady().then(() => {
   escuchar('terminal:tam', (id: string, c: number, r: number) => sesiones.redimensionar(id, c, r));
   escuchar('terminal:confirmar', (id: string, n: number) => sesiones.confirmar(id, n));
   escuchar('terminal:cerrar', (id: string) => sesiones.cerrar(id));
+  const credenciales = new Credenciales(path.join(datos, 'credenciales.json'), safeStorage);
+  const chatgpt = new CuentaChatGPT({
+    credenciales, abrir: (url) => shell.openExternal(url),
+    paginaFinal: () => { const { idioma } = ajustes.leer(); return `<!doctype html><html lang="${idioma}"><meta charset="utf-8"><title>ocrterminal</title><p>${crearTraductor(idioma).t('ia.vuelve')}</p></html>`; },
+  });
+  const ia = new ServicioIa({
+    credenciales, chatgpt, conversaciones: new Conversaciones(base), ajustes: () => ajustes.leer(), shell: () => sesiones.preferida(ajustes.leer().shell),
+    emitir: (id, e) => { if (!win.isDestroyed()) win.webContents.send('ia:evento', id, e); },
+  });
+  const responderIa = <A extends unknown[]>(canal: string, f: (...a: A) => unknown) => responder(`ia:${canal}`, async (...a: A) => { try { return await f(...a); } catch (e) { throw e instanceof ErrorIa ? new Error(errorATexto(e)) : e; } });
+  responderIa('proveedores', () => ia.proveedores());
+  responderIa('clave', (id: ProveedorId, k: string) => ia.guardarClave(id, k));
+  responderIa('cuenta', () => chatgpt.conectar());
+  responderIa('desconectar', (id: ProveedorId) => ia.desconectar(id));
+  responderIa('modelos', (id: ProveedorId) => ia.modelos(id));
+  responderIa('enviar', (e: Envio) => ia.enviar(e));
+  responderIa('conversaciones', () => ia.conversaciones());
+  responderIa('abrir', (id: string) => ia.abrir(id));
+  responderIa('borrar', (id: string) => ia.borrar(id));
+  escuchar('ia:permiso', (id: string, s: string, r: RespuestaPermiso) => ia.responderPermiso(id, s, r));
+  escuchar('ia:cancelar', (id: string) => ia.cancelar(id));
   responder('historial:guardar', (b: Bloque) => historial.guardar(b));
   responder('historial:buscar', (t: string, l?: number) => historial.buscar(t, l));
   responder('portapapeles:copiar', (t: string) => clipboard.writeText(t));
@@ -61,8 +87,8 @@ void app.whenReady().then(() => {
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:\/\//.test(url)) void shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e) => e.preventDefault());
   // Al recargar la interfaz, las sesiones anteriores quedarían huérfanas.
-  win.webContents.on('did-start-loading', () => sesiones.cerrarTodas());
-  win.on('closed', () => sesiones.cerrarTodas());
+  win.webContents.on('did-start-loading', () => { sesiones.cerrarTodas(); ia.cancelarTodo(); });
+  win.on('closed', () => { sesiones.cerrarTodas(); ia.cancelarTodo(); });
 
   if (process.env.ELECTRON_RENDERER_URL) void win.loadURL(process.env.ELECTRON_RENDERER_URL);
   else void win.loadFile(path.join(import.meta.dirname, '../renderer/index.html'));

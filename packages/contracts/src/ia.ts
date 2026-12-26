@@ -25,6 +25,12 @@ export type CodigoErrorIa = 'autenticacion' | 'saldo' | 'limite' | 'red' | 'mode
 export class ErrorIa extends Error {
   constructor(readonly codigo: CodigoErrorIa, mensaje: string) { super(mensaje); this.name = 'ErrorIa'; }
 }
+/** Los errores cruzan el IPC como texto: así la interfaz recupera el código para traducirlo. */
+export const errorATexto = (e: ErrorIa) => `IA:${e.codigo}:${e.message}`;
+export function leerErrorIa(e: unknown): ErrorIa {
+  const m = /IA:(\w+):([\s\S]*)$/.exec(e instanceof Error ? e.message : String(e));
+  return m ? new ErrorIa(m[1] as CodigoErrorIa, m[2]!) : new ErrorIa('otro', e instanceof Error ? e.message : String(e));
+}
 export interface AgentProvider {
   readonly id: ProveedorId;
   modelos(senal?: AbortSignal): Promise<Modelo[]>;
