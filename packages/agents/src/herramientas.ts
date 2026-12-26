@@ -20,6 +20,7 @@ export interface Preparada {
   calcularDiff?(): Promise<string>;
   /** Fuera de la raíz o archivo sensible: se pregunta siempre. */
   obligatorio: boolean;
+  fuera?: boolean;
   /** Devuelve el resultado para el modelo; los fallos se lanzan como Error. */
   ejecutar(senal: AbortSignal): Promise<string>;
 }
@@ -108,7 +109,7 @@ export function crearHerramientas({ raiz, ejecutar, protegidas = [] }: OpcionesH
     return {
       accion: 'editar', titulo: `${nombre}: ${entrada}`, ruta: s.real,
       // Escribir en .git permite instalar ganchos que ejecutan código.
-      obligatorio: s.obligatorio || enGit,
+      obligatorio: s.obligatorio || enGit, fuera: s.fuera,
       async calcularDiff() {
         await s.confirmar();
         antes = await leerTexto(s.real);
@@ -163,7 +164,7 @@ export function crearHerramientas({ raiz, ejecutar, protegidas = [] }: OpcionesH
     }, async (e) => {
       const s = await situar(e.ruta);
       return {
-        accion: 'leer', titulo: `leer_archivo: ${e.ruta}`, ruta: s.real, obligatorio: s.obligatorio,
+        accion: 'leer', titulo: `leer_archivo: ${e.ruta}`, ruta: s.real, obligatorio: s.obligatorio, fuera: s.fuera,
         async ejecutar() {
           await s.confirmar();
           const texto = await leerTexto(s.real);
@@ -179,7 +180,7 @@ export function crearHerramientas({ raiz, ejecutar, protegidas = [] }: OpcionesH
     }, async (e) => {
       const s = await situar(e.ruta || '.');
       return {
-        accion: 'leer', titulo: `listar_carpeta: ${e.ruta || '.'}`, ruta: s.real, obligatorio: s.obligatorio,
+        accion: 'leer', titulo: `listar_carpeta: ${e.ruta || '.'}`, ruta: s.real, obligatorio: s.obligatorio, fuera: s.fuera,
         async ejecutar() {
           await s.confirmar();
           const todo = await readdir(s.real, { withFileTypes: true });
@@ -197,7 +198,7 @@ export function crearHerramientas({ raiz, ejecutar, protegidas = [] }: OpcionesH
       const s = await situar(e.ruta || '.');
       if (!e.texto) throw new Error('Argumentos no válidos: «texto» está vacío.');
       return {
-        accion: 'leer', titulo: `buscar_texto: ${e.texto}`, ruta: s.real, obligatorio: s.obligatorio,
+        accion: 'leer', titulo: `buscar_texto: ${e.texto}`, ruta: s.real, obligatorio: s.obligatorio, fuera: s.fuera,
         async ejecutar(senal) {
           await s.confirmar();
           return recortar(await buscar(s.real, e.texto, s.sensible, senal));

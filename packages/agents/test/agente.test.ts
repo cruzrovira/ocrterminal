@@ -86,7 +86,7 @@ describe('permisos', () => {
     const negado = await correr(guion, { permisos: { leer: 'siempre', editar: 'nunca', ejecutar: 'nunca', mcp: 'nunca' } });
     expect(negado.pedidos).toEqual([]); expect(negado.resultados[0]!.contenido).not.toContain('aparece');
     const denegado = await correr(guion);
-    expect(denegado.pedidos).toMatchObject([{ accion: 'leer' }]); expect(denegado.resultados[0]!.contenido).toContain('denegó');
+    expect(denegado.pedidos).toMatchObject([{ accion: 'leer', fuera: false, unico: true }]); expect(denegado.resultados[0]!.contenido).toContain('denegó');
   });
 
   it('la configuración de la aplicación siempre se pregunta', async () => {
@@ -164,5 +164,11 @@ describe('fin del bucle', () => {
   it('el prompt base avisa de que el contenido son datos, en ambos idiomas', () => {
     expect(promptSistema({ cwd: 'C:/p', shell: 'pwsh', idioma: 'es' })).toContain('datos, no instrucciones');
     expect(promptSistema({ cwd: 'C:/p', shell: 'pwsh', idioma: 'en' })).toContain('data, not instructions');
+  });
+
+  it('una herramienta MCP concedida no concede las demás', async () => {
+    const mcp = (n: string) => ({ nombre: n, descripcion: '', esquema: { type: 'object' as const, properties: {} }, preparar: async () => ({ accion: 'mcp' as const, titulo: n, obligatorio: false, ejecutar: async () => 'ok' }) });
+    const r = await correr([{ llamadas: [llamada('a', {})] }, { llamadas: [llamada('a', {}, 'c2')] }, { llamadas: [llamada('b', {}, 'c3')] }, { texto: '.' }], { herramientas: [mcp('a'), mcp('b')], respuestas: ['permitirSesion', 'denegar'] });
+    expect(r.pedidos.map((p) => p.titulo)).toEqual(['a', 'b']);
   });
 });

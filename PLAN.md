@@ -2,7 +2,7 @@
 
 Terminal de escritorio con la experiencia de Warp, conectada a los agentes de IA que el usuario ya tiene contratados.
 
-Estado (26-12-2026): fases 0, 1 y 2 completadas; fases 3 a 5 a falta de integrar la interfaz; fase 6 con instaladores y SSH, sin actualizaciones automáticas ni firma. Mediciones de la fase 0 en [spikes/fase-0/README.md](spikes/fase-0/README.md).
+Estado (26-12-2026): fases 0 a 5 completadas en código, a falta de probarlas con cuentas reales; fase 6 con instaladores ARM64 y x64 y SSH, sin actualizaciones automáticas ni firma. Mediciones de la fase 0 en [spikes/fase-0/README.md](spikes/fase-0/README.md).
 
 ## 1. Requisitos
 

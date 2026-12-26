@@ -17,7 +17,7 @@ test('comandos, subcomandos, ramas y scripts', async () => {
   expect(await textos('git switch ')).toEqual(expect.arrayContaining(['main', 'arreglo/uno', 'antigua'])); expect(await textos('npm run con')).toEqual(['construir']);
 });
 test('archivos con espacios, solo carpetas con cd y ocultos bajo demanda', async () => {
-  expect(await textos('cat se')).toContain('señal.txt'.startsWith('se') ? 'señal.txt' : ''); expect(await textos('cd mi')).toEqual(['"mis docs\\"']);
+  expect(await textos('cat se')).toContain('señal.txt'); expect(await textos('cd mi')).toEqual(['"mis docs\\"']);
   expect(await textos('cd ')).not.toContain('.oculta\\'); expect(await textos('cd .o')).toEqual(['.oculta\\']);
 });
 test('solo sustituye la última palabra del último comando', async () => { expect(await completar('echo a | git sta', dir)).toMatchObject({ desde: 13, sugerencias: [{ texto: 'stash' }, { texto: 'status' }] }); });

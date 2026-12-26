@@ -1,9 +1,9 @@
 import type { ResumenNotebook } from '@ocr/contracts';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { abrirNota, borrarNota, cerrarNota, crearNota, escribirNota, guardarNota, insertarEnTerminal, usarProductividad, type Nota } from '../../estado/productividad.ts';
+import { abrirNota, borrarNota, cerrarNota, crearNota, escribirNota, guardarNota, usarProductividad, type Nota } from '../../estado/productividad.ts';
 import { Confirmar } from './Confirmar.tsx';
-import { VistaMarkdown } from './VistaMarkdown.tsx';
+import { Markdown } from '../Markdown.tsx';
 
 export function Notebooks() {
   const nota = usarProductividad((e) => e.nota);
@@ -57,12 +57,7 @@ function Abierto({ nota }: { nota: Nota }) {
       {error && <p role="alert" className="error">{t('notebook.errorGuardar')}</p>}
       {nota.editando
         ? <textarea autoFocus className="codigo cuaderno" aria-label={t('notebook.texto')} value={nota.contenido} onChange={(e) => escribirNota(e.target.value)} />
-        : (
-          <VistaMarkdown
-            texto={nota.contenido}
-            accionCodigo={(codigo) => <button onClick={() => insertarEnTerminal(codigo)}>{t('notebook.insertar')}</button>}
-          />
-        )}
+        : <Markdown texto={nota.contenido} />}
     </>
   );
 }

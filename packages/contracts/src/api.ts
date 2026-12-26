@@ -66,6 +66,7 @@ export interface ApiOcr {
   notebooks: {
     listar(): Promise<ResumenNotebook[]>;
     abrir(id: string): Promise<Notebook | null>;
+    /** `id` puede ser nuevo (un UUID elegido por la interfaz): así un guardado no depende de la respuesta del anterior. */
     guardar(contenido: string, id?: string): Promise<string>;
     borrar(id: string): Promise<void>;
   };

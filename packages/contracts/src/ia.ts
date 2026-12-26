@@ -47,7 +47,7 @@ const nivel = (inicial: Nivel) => z.unknown().optional().transform((v): Nivel =>
 export const esquemaPermisos = z.object({ leer: nivel('siempre'), editar: nivel('preguntar'), ejecutar: nivel('preguntar'), mcp: nivel('preguntar') });
 export type Permisos = z.infer<typeof esquemaPermisos>;
 
-export interface SolicitudPermiso { id: string; accion: Accion; titulo: string; comando?: string; diff?: string; ruta?: string }
+export interface SolicitudPermiso { id: string; accion: Accion; titulo: string; comando?: string; diff?: string; ruta?: string; /** La ruta real, con los enlaces resueltos, queda fuera de la carpeta de trabajo. */ fuera?: boolean; /** Solo se puede permitir esta vez: «permitirSesion» no se recordaría. */ unico?: boolean }
 export type RespuestaPermiso = 'permitir' | 'permitirSesion' | 'denegar';
 
 export type EventoAgente =

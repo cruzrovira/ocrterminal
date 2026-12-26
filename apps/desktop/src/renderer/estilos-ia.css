@@ -1,0 +1,105 @@
+.panel{width:330px;flex:none}
+.solo-lector{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.agente{display:flex;flex-direction:column;width:min(440px,55%);flex:none;min-height:0;border-left:1px solid var(--linea);background:var(--superficie)}
+.agente button,.ajustes-ia button{border:1px solid var(--linea);border-radius:5px;padding:3px 10px;background:transparent}
+.agente button:hover:not(:disabled),.ajustes-ia button:hover:not(:disabled){background:var(--realce)}
+.agente button.principal,.agente button.principal:hover:not(:disabled){background:var(--acento);border-color:var(--acento);color:rgb(var(--fondo));font-weight:600}
+.agente textarea,.agente select,.agente input,.ajustes-ia input,.ajustes-ia select,.ajustes-ia textarea{font:inherit;color:inherit;background:var(--superficie);border:1px solid var(--linea);border-radius:5px;padding:4px 8px;min-width:0}
+.agente a,.markdown a{color:var(--acento)}
+.agente pre,.markdown pre{margin:4px 0;padding:6px 8px;border:1px solid var(--linea);border-radius:5px;font:12px/18px "Cascadia Mono",Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto}
+.agente code,.markdown code{font-family:"Cascadia Mono",Consolas,monospace;font-size:12px}
+
+.ia-cabecera{display:flex;align-items:center;gap:4px;padding:6px 8px;border-bottom:1px solid var(--linea)}
+.ia-cabecera h2{margin:0 auto 0 4px;font-size:14px}
+.ia-mensajes,.ia-lista{flex:1;min-height:60px;overflow:auto;padding:8px 12px;margin:0;user-select:text;overflow-wrap:anywhere}
+.ia-usuario{margin:10px 0;padding:6px 10px;border-left:3px solid var(--acento);background:var(--realce)}
+.ia-usuario p{margin:0;white-space:pre-wrap}
+.ia-respuesta{margin:10px 0}
+.ia-adjunto summary,.ia-herramienta summary{cursor:pointer}
+.ia-adjunto{color:var(--tenue);margin-bottom:4px}
+.ia-herramienta{margin:6px 0;padding:3px 8px;border:1px solid var(--linea);border-radius:5px}
+.ia-herramienta summary code{color:var(--tenue)}
+.ia-estado{float:right;font-size:11px;color:var(--tenue)}
+.ia-herramienta.bien .ia-estado{color:var(--bien)}
+.ia-herramienta.error .ia-estado,.ia-herramienta.denegado .ia-estado{color:var(--mal)}
+.ia-nota,.ia-vacio,.ia-tenue,.ia-plan-chatgpt{color:var(--tenue)}
+.ia-error{margin:6px 0;padding:4px 10px;border-left:3px solid var(--mal);flex-basis:100%}
+.ia-error p{margin:4px 0}
+.ia-error details{color:var(--tenue)}
+
+.ia-permiso{flex:0 1 auto;min-height:150px;max-height:55%;overflow:auto;padding:8px 12px;border-top:2px solid var(--acento);overflow-wrap:anywhere}
+.ia-permiso h3{margin:0 0 4px;font-size:13px}
+.ia-permiso p{margin:4px 0}
+.ia-ruta{color:var(--tenue);font-size:12px}
+.ia-fuera{color:var(--mal);font-weight:600}
+.agente pre.ia-comando{max-height:160px}
+.ia-diff{max-height:220px;overflow:auto;border:1px solid var(--linea);border-radius:5px;font:12px/18px "Cascadia Mono",Consolas,monospace}
+.ia-diff>div{display:flex}
+.ia-diff .n{width:34px;flex:none;text-align:right;padding-right:6px;color:var(--tenue)}
+.ia-diff .s{width:14px;flex:none;font-weight:700;white-space:pre}
+.ia-diff code{flex:1;min-width:0;white-space:pre-wrap}
+.ia-diff .mas{background:color-mix(in srgb,var(--bien) 16%,transparent)}
+.ia-diff .menos{background:color-mix(in srgb,var(--mal) 16%,transparent)}
+.ia-diff .salto{color:var(--tenue);padding-left:8px}
+.ia-botones{display:flex;flex-wrap:wrap;gap:6px;position:sticky;bottom:-8px;padding:8px 0;background:var(--superficie)}
+
+.ia-compositor{display:flex;flex-direction:column;gap:6px;padding:8px 12px;border-top:1px solid var(--linea)}
+.ia-compositor textarea{resize:none;field-sizing:content;min-height:46px;max-height:160px}
+.ia-envio{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ia-modo{display:flex}
+.agente .ia-modo button{border-radius:0}
+.agente .ia-modo button:first-child{border-radius:5px 0 0 5px}
+.agente .ia-modo button:last-child{border-radius:0 5px 5px 0;border-left:0}
+.agente .ia-modo button[aria-pressed=true]{background:color-mix(in srgb,var(--acento) 24%,transparent);font-weight:600}
+.ia-modelos{display:flex;flex-wrap:wrap;gap:6px;font-size:12px}
+.ia-modelos select{flex:1;max-width:100%}
+.ia-modelos input{flex-basis:100%}
+.ia-plan-chatgpt{margin:0;flex-basis:100%}
+.ia-adjuntos{display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0;list-style:none}
+.ia-adjuntos li{display:flex;align-items:center;gap:4px;max-width:100%;padding:1px 2px 1px 8px;border:1px solid var(--linea);border-radius:5px;font-size:12px}
+.ia-adjuntos li span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.agente .ia-adjuntos button{border:0;padding:0 5px;font-size:10px}
+.ia-skills{margin:0;padding:4px;list-style:none;max-height:180px;overflow:auto;border:1px solid var(--linea);border-radius:5px}
+.ia-skills li{padding:3px 8px;border-radius:4px;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ia-skills li span{color:var(--tenue)}
+.ia-skills li[aria-selected=true]{background:color-mix(in srgb,var(--acento) 28%,transparent)}
+.ia-lista{list-style:none}
+.ia-lista li{display:flex;gap:4px;margin-bottom:4px}
+.agente .ia-lista .abrir{flex:1;min-width:0;display:flex;justify-content:space-between;gap:8px;text-align:left}
+.ia-lista .abrir span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ia-lista .abrir small{color:var(--tenue);white-space:nowrap}
+.ia-lista [aria-current]{border-color:var(--acento)!important}
+
+.markdown{user-select:text;line-height:1.5}
+.markdown p,.markdown ul,.markdown ol,.markdown blockquote{margin:6px 0}
+.markdown p{white-space:pre-wrap}
+.markdown ul,.markdown ol{padding-left:22px}
+.markdown h3,.markdown h4,.markdown h5,.markdown h6{margin:10px 0 4px;font-size:14px}
+.markdown h3{font-size:16px}
+.markdown blockquote{padding-left:10px;border-left:3px solid var(--linea);color:var(--tenue)}
+.markdown hr{border:0;border-top:1px solid var(--linea)}
+.markdown .codigo{margin:6px 0;border:1px solid var(--linea);border-radius:5px}
+.markdown .codigo figcaption{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:3px 6px;border-bottom:1px solid var(--linea);font-size:11px}
+.markdown .codigo figcaption span{margin-right:auto;color:var(--tenue)}
+.markdown .codigo figcaption button{font-size:11px;padding:0 7px;border:1px solid var(--linea);border-radius:4px;background:transparent;color:var(--texto)}
+.markdown .codigo pre{margin:0;border:0;white-space:pre;overflow-wrap:normal}
+.markdown .tabla{overflow:auto}
+.markdown table{border-collapse:collapse}
+.markdown th,.markdown td{border:1px solid var(--linea);padding:3px 8px;text-align:left}
+
+.ajustes-ia{border-top:1px solid var(--linea);margin-top:16px;padding-top:4px;overflow-wrap:anywhere}
+.ajustes-ia h2{margin:12px 0}
+.ajustes-ia h3{margin:18px 0 6px;font-size:13px}
+.ajustes-ia fieldset{margin:8px 0;padding:6px 10px;border:1px solid var(--linea);border-radius:5px;min-width:0}
+.ajustes-ia form{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.ajustes-ia form input[type=password]{flex:1}
+.ajustes-ia .ia-alta{flex-direction:column;align-items:stretch}
+.panel .ajustes-ia .ia-alta label{flex-direction:column;align-items:stretch;gap:2px;margin:0}
+.ajustes-ia .ia-alta select{max-width:none}
+.ajustes-ia>textarea{width:100%;resize:vertical;font-family:"Cascadia Mono",Consolas,monospace;font-size:12px}
+.ajustes-ia .ia-fila{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin:4px 0}
+.ajustes-ia .ia-fila input{flex:1}
+.ajustes-ia summary{cursor:pointer}
+.ia-conectado{color:var(--bien)}
+.ia-destino{font-family:"Cascadia Mono",Consolas,monospace;font-size:11px}

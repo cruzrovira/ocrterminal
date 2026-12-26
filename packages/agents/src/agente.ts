@@ -55,7 +55,7 @@ async function autorizar(o: OpcionesAgente, concedidos: Set<string>, id: string,
   const clave = accion === 'mcp' ? `${accion}:${p.titulo}` : p.comando === undefined ? accion : `${accion}:${p.comando}`;
   if (!p.obligatorio && (nivel === 'siempre' || concedidos.has(clave))) return;
   const { titulo, comando, ruta } = p;
-  const solicitud: SolicitudPermiso = { id, accion, titulo, comando, diff, ruta };
+  const solicitud: SolicitudPermiso = { id, accion, titulo, comando, diff, ruta, fuera: p.fuera, unico: p.obligatorio };
   o.emitir({ tipo: 'permiso', solicitud });
   const respuesta = await oCancelar(o.pedirPermiso(solicitud), o.senal);
   if (respuesta === 'permitirSesion' && !p.obligatorio) concedidos.add(clave);

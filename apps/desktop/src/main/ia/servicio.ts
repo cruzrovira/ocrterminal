@@ -47,7 +47,7 @@ export class ServicioIa {
     const g = clave !== undefined ? null : this.o.credenciales.leer<ClaveGuardada>(id);
     if (id !== 'anthropic' && id !== 'openai') {
       const c = this.compatible(id);
-      return crearCompatible({ id, nombre: c.nombre, url: c.url, clave: clave ?? (g?.origen === new URL(c.url).origin ? g.clave : undefined) });
+      return crearCompatible({ id: c.id, nombre: c.nombre, url: c.url, clave: clave ?? (g?.origen === new URL(c.url).origin ? g.clave : undefined) });
     }
     const k = clave ?? g?.clave;
     if (!k) throw new ErrorIa('autenticacion', 'Falta la clave de API');

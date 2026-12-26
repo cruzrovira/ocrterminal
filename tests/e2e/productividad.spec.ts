@@ -228,3 +228,9 @@ test.describe('en inglés', () => {
     await expect(pagina.getByRole('complementary', { name: 'Notebooks' }).getByRole('button', { name: 'New notebook' })).toBeVisible();
   });
 });
+
+test('la terminal no atrapa el foco con Tab mientras el editor está a la vista', async ({ pagina }) => {
+  await expect(pagina.locator('.cm-content')).toBeVisible({ timeout: 20000 });
+  const terminal = pagina.locator('.xterm-helper-textarea');
+  for (const tecla of ['Tab', 'Shift+Tab']) { await terminal.focus(); await pagina.keyboard.press(tecla); await expect(terminal).not.toBeFocused(); }
+});
