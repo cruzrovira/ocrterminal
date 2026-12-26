@@ -21,7 +21,7 @@ export function esSensible(ruta: string): boolean {
 
 /** Compara también las rutas reales: la carpeta puede ser un enlace. */
 export async function estaEnAlguna(carpetas: string[], ruta: string): Promise<boolean> {
-  for (const c of carpetas) if (dentro(c, ruta) || dentro(await realpath(c).catch(() => c), ruta)) return true;
+  for (const c of carpetas) if (dentro(c, ruta) || dentro(await real(c).catch(() => c), ruta)) return true;
   return false;
 }
 

@@ -121,4 +121,12 @@ describe('herramientas', () => {
     expect(d).toContain('@@ -16,5 +16,4 @@');
     expect(diffUnificado('f', '', 'a\n')).toContain('@@ -0,0 +1,1 @@');
   });
+
+  it('protege la carpeta de datos aunque se indique por un enlace y aún no exista', async () => {
+    // Mismo caso que un nombre corto de Windows (RUNNER~1): la ruta indicada y la real difieren.
+    const enlace = join(base, 'enlace'); await symlink(raiz, enlace, 'junction');
+    const h = crearHerramientas({ raiz, protegidas: [join(enlace, 'datos-nuevos')], ejecutar: async () => ({ salida: '', codigo: 0 }) }).find((x) => x.nombre === 'escribir_archivo')!;
+    expect((await h.preparar({ ruta: 'datos-nuevos/ajustes.json', contenido: '{}' })).obligatorio).toBe(true);
+    expect((await h.preparar({ ruta: 'otra/ajustes.json', contenido: '{}' })).obligatorio).toBe(false);
+  });
 });
