@@ -1,0 +1,59 @@
+# Al subir una etiqueta vX.Y.Z crea los instaladores, los prueba en x64 y ARM64 y los publica.
+name: publicar
+on:
+  push: { tags: ['v*'] }
+permissions: { contents: read }
+jobs:
+  construir:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - name: La etiqueta coincide con la versión
+        shell: bash
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./apps/desktop/package.json').version")"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm preparar
+      - run: pnpm verificar
+      - run: pnpm empaquetar
+      - name: Sumas de comprobación
+        shell: bash
+        run: cd dist && sha256sum *.exe | tee SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instaladores
+          path: |
+            dist/ocrterminal-instalador-*.exe
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+  probar:
+    needs: construir
+    strategy:
+      matrix:
+        include:
+          - { os: windows-latest, arch: x64 }
+          - { os: windows-11-arm, arch: arm64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with: { name: instaladores, path: instaladores }
+      - run: node scripts/probar-instalador.mjs instaladores/ocrterminal-instalador-${{ matrix.arch }}.exe
+  publicar:
+    needs: probar
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: instaladores, path: instaladores }
+      - run: gh release create "$GITHUB_REF_NAME" instaladores/* --verify-tag --title "ocrterminal ${GITHUB_REF_NAME#v}" --notes-file NOTAS.md
+        env: { GH_TOKEN: '${{ github.token }}' }

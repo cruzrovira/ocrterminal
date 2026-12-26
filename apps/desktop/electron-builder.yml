@@ -23,7 +23,7 @@ electronFuses:
 win:
   icon: recursos/icono.png
   target: [{ target: nsis, arch: [arm64, x64] }]
-  artifactName: ocrterminal-${version}-${arch}.${ext}
+  artifactName: ocrterminal-instalador-${arch}.${ext}
 nsis:
   oneClick: false
   perMachine: false
