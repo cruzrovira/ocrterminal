@@ -1,7 +1,88 @@
 {
-  "ventana": { "minimizar": "Minimize", "maximizar": "Maximize", "cerrar": "Close" },
-  "bloque": { "copiar": "Copy output", "copiado": "Copied", "correcto": "Succeeded", "error": "Error {{codigo}}", "enCurso": "Running", "truncado": "Incomplete output: it exceeded the scrollback" },
-  "terminal": { "terminada": "The session ended with code {{codigo}}", "sinShell": "No supported shell was found" },
-  "ia": { "vuelve": "Done. You can close this page and go back to ocrterminal." },
-  "ajustes": { "titulo": "Settings", "idioma": "Language", "opacidad": "Opacity", "desenfoque": "Blur", "abrir": "Open settings" }
+  "ventana": {
+    "minimizar": "Minimize",
+    "maximizar": "Maximize",
+    "cerrar": "Close"
+  },
+  "bloque": {
+    "copiar": "Copy output",
+    "copiado": "Copied",
+    "correcto": "Succeeded",
+    "error": "Error {{codigo}}",
+    "enCurso": "Running",
+    "truncado": "Incomplete output: it exceeded the scrollback",
+    "copiarComando": "Copy command",
+    "repetir": "Run again"
+  },
+  "terminal": {
+    "terminada": "The session ended with code {{codigo}}",
+    "sinShell": "No supported shell was found"
+  },
+  "ia": {
+    "vuelve": "Done. You can close this page and go back to ocrterminal."
+  },
+  "ajustes": {
+    "titulo": "Settings",
+    "idioma": "Language",
+    "opacidad": "Opacity",
+    "desenfoque": "Blur",
+    "abrir": "Open settings",
+    "tema": "Theme",
+    "fuente": "Font",
+    "tamano": "Font size",
+    "shell": "Default shell",
+    "shellAuto": "Automatic"
+  },
+  "tema": {
+    "oscuro": "OCR dark",
+    "grafito": "Graphite",
+    "bosque": "Forest",
+    "ciruela": "Plum",
+    "claro": "OCR light",
+    "papel": "Paper"
+  },
+  "pestana": {
+    "lista": "Tabs",
+    "cerrar": "Close tab {{titulo}}",
+    "sinTitulo": "Terminal",
+    "elegirShell": "Choose shell"
+  },
+  "panel": {
+    "nombre": "{{nombre}} pane",
+    "cerrar": "Close pane",
+    "divisor": "Pane size"
+  },
+  "editor": {
+    "etiqueta": "Command",
+    "ayuda": "Type a command · Shift+Enter adds a line"
+  },
+  "busqueda": {
+    "etiqueta": "Search in terminal",
+    "anterior": "Previous match",
+    "siguiente": "Next match",
+    "cerrar": "Close search",
+    "nada": "No results"
+  },
+  "historial": {
+    "titulo": "Search history",
+    "vacio": "No matching commands"
+  },
+  "accion": {
+    "pestanaNueva": "New tab",
+    "pestanaCerrar": "Close tab",
+    "pestanaSiguiente": "Next tab",
+    "pestanaAnterior": "Previous tab",
+    "panelCerrar": "Close pane",
+    "dividirDerecha": "Split right",
+    "dividirAbajo": "Split down",
+    "panelSiguiente": "Next pane",
+    "panelAnterior": "Previous pane",
+    "ajustes": "Settings",
+    "buscar": "Search in terminal",
+    "historial": "Search history",
+    "copiar": "Copy",
+    "pegar": "Paste",
+    "bloqueAnterior": "Previous block",
+    "bloqueSiguiente": "Next block"
+  }
 }

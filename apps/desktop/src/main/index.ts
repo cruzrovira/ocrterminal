@@ -1,4 +1,4 @@
-import { app, BrowserWindow, clipboard, ipcMain, safeStorage, shell, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron';
+import { app, BrowserWindow, clipboard, ipcMain, Menu, safeStorage, shell, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron';
 import path from 'node:path';
 import { ErrorIa, errorATexto, esquemaServidorMcp, type Ajustes, type Bloque, type DatosWorkflow, type Envio, type NuevaSesion, type ProveedorId, type RespuestaPermiso, type ServidorMcp } from '@ocr/contracts';
 import { crearTraductor } from '@ocr/i18n';
@@ -17,6 +17,8 @@ import { Sesiones } from './sesiones.ts';
 // Las pruebas usan una carpeta de datos propia.
 if (process.env.OCR_DATOS) app.setPath('userData', process.env.OCR_DATOS);
 app.setAppUserModelId('ocrterminal');
+// Dos procesos escribirían a la vez las credenciales y los ajustes. El bloqueo es por carpeta de datos.
+if (!app.requestSingleInstanceLock()) app.exit(0);
 
 const aplicarFondo = (w: BrowserWindow, desenfoque: boolean) => {
   w.setBackgroundMaterial(desenfoque ? 'acrylic' : 'none');
@@ -25,6 +27,8 @@ const aplicarFondo = (w: BrowserWindow, desenfoque: boolean) => {
 };
 
 void app.whenReady().then(() => {
+  // El menú predeterminado recargaría la ventana con Ctrl+R y cerraría las sesiones.
+  if (app.isPackaged) Menu.setApplicationMenu(null);
   const datos = app.getPath('userData'), integracion = path.join(datos, 'integracion');
   prepararIntegracion(integracion);
   const ajustes = new AlmacenAjustes(path.join(datos, 'ajustes.json'));
@@ -36,6 +40,7 @@ void app.whenReady().then(() => {
     webPreferences: { preload: path.join(import.meta.dirname, '../preload/index.cjs'), sandbox: true, contextIsolation: true, nodeIntegration: false },
   });
   aplicarFondo(win, ajustes.leer().desenfoque);
+  app.on('second-instance', () => { if (win.isMinimized()) win.restore(); win.show(); win.focus(); });
   win.once('ready-to-show', () => (process.env.OCR_DATOS ? win.showInactive() : win.show()));
 
   // Solo se atiende al marco principal de nuestra ventana.
@@ -65,7 +70,7 @@ void app.whenReady().then(() => {
   });
   const mcp = new ServiciosMcp({ servidores: () => ajustes.leer().mcp, credenciales });
   const ia = new ServicioIa({
-    mcp, datos, credenciales, chatgpt, conversaciones: new Conversaciones(base), ajustes: () => ajustes.leer(), shell: () => sesiones.preferida(ajustes.leer().shell),
+    mcp, datos, credenciales, chatgpt, conversaciones: new Conversaciones(base), ajustes: () => ajustes.leer(), shell: (id) => sesiones.preferida(id ?? ajustes.leer().shell),
     emitir: (id, e) => { if (!win.isDestroyed()) win.webContents.send('ia:evento', id, e); },
   });
   const responderIa = <A extends unknown[]>(canal: string, f: (...a: A) => unknown) => responder(`ia:${canal}`, async (...a: A) => { try { return await f(...a); } catch (e) { throw e instanceof ErrorIa ? new Error(errorATexto(e)) : e; } });

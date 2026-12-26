@@ -14,9 +14,10 @@ __ocr_historial() { # número y texto de la última entrada, en BASH_REMATCH
     [[ $h =~ ^[[:space:]]*([0-9]+)[*[:space:]][[:space:]](.*)$ ]]
 }
 __ocr_antes() { # se ejecuta desde PS0, con el comando ya leído
+    local c=$?
     # Si bash no lo guardó (HISTCONTROL), el número se repite y la terminal lee el comando de la pantalla.
     if __ocr_historial; then local n="${BASH_REMATCH[1]}"; __ocr_texto "${BASH_REMATCH[2]}"; __ocr_marca "E;$__ocr_r;$n"; fi
-    __ocr_marca C
+    __ocr_marca "C;$c" # si se pegaron varias órdenes no hay prompt entre ellas: el código cierra la anterior
 }
 __ocr_despues() {
     local c=$? r

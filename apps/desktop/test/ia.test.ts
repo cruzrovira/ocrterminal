@@ -59,6 +59,21 @@ describe('cuenta de ChatGPT', () => {
     const b = (await openai({ nonceMalo: true })).crear(); await expect(b.conectar()).rejects.toMatchObject({ codigo: 'autenticacion' });
     const c = (await openai({ scope: 'openid' })).crear(); await expect(c.conectar()).rejects.toMatchObject({ codigo: 'autenticacion' }); expect(c.conectada).toBe(false);
   });
+  test('una petición malformada durante el inicio de sesión no interrumpe nada', async () => {
+    const { crear } = await openai(); let llamadas = 0;
+    const c = crear((u) => ({ code: 'c', state: u.searchParams.get('state')!, client_id: 'oaiapp_1' })), o = (c as unknown as { o: { abrir: (u: string) => Promise<void> } }).o, abrir = o.abrir;
+    o.abrir = async (url) => {
+      const u = new URL(url), r = new URL(u.searchParams.get('redirect_uri')!);
+      for (const ruta of [`/auth/callback?state=${encodeURIComponent('ñ'.repeat(32))}`, '//', '/otra']) { const x = await new Promise<number>((ok) => http.get({ host: r.hostname, port: r.port, path: ruta }, (q) => { q.resume(); ok(q.statusCode!); })); expect(x).toBe(404); llamadas++; }
+      return abrir(url);
+    };
+    await c.conectar(); expect(llamadas).toBe(3); expect(c.conectada).toBe(true);
+  });
+  test('una renovación antigua no pisa la cuenta conectada después', async () => {
+    const { crear, credenciales } = await openai({ dura: 1 }), c = crear(); await c.conectar();
+    const p = c.token(); const nueva = { ...credenciales.leer<object>('chatgpt')!, renovacion: 'otra', acceso: 'de-otra' }; credenciales.guardar('chatgpt', nueva);
+    await p; expect(credenciales.leer('chatgpt')).toMatchObject({ acceso: 'de-otra' });
+  });
   test('desconectar revoca en OpenAI', async () => { const { v, crear } = await openai(), c = crear(); await c.conectar(); await c.desconectar(); expect(v.revocado).toBe('r0'); expect(c.conectada).toBe(false); });
 });
 test('sin cifrado disponible no se guarda nada', () => {
@@ -71,6 +86,11 @@ describe.each((await detectarShells()).filter((s) => s.tipo !== 'wsl'))('comando
     expect((await ejecutarComando(shell, cwd, bash ? 'exit 4' : 'cmd /c exit 4', senal())).codigo).toBe(4);
     expect((await ejecutarComando(shell, cwd, bash ? 'pwd -W' : '(Get-Location).Path', senal())).salida.toLowerCase().replaceAll('/', '\\')).toContain(path.basename(cwd).toLowerCase());
   });
+  if (!bash) test('un proceso en segundo plano no deja colgado al agente', async () => {
+    const t = Date.now(); await ejecutarComando(shell, cwd, 'Start-Process -NoNewWindow ping -ArgumentList "-n","6","127.0.0.1"; echo fin', senal()); expect(Date.now() - t).toBeLessThan(5000);
+  });
+  if (!bash) test('comillas, barras y varias líneas llegan intactas', async () => expect((await ejecutarComando(shell, cwd, '$a = "x \\"\nWrite-Output "$a|""y"""\n\'c:\\d\\\'', senal())).salida.split(/\r?\n/)).toEqual(['x \\|"y"', 'c:\\d\\']));
+  if (!bash) test('los errores llegan como texto legible', async () => { const r = await ejecutarComando(shell, cwd, 'Write-Error "malo"', senal()); expect(r.salida).toContain('malo'); expect(r.salida).not.toContain('CLIXML'); expect(r.codigo).toBe(1); });
   test('cancelar termina también los procesos hijos', async () => {
     const c = new AbortController(), t = Date.now(); setTimeout(() => c.abort(new Error('alto')), 800);
     await expect(ejecutarComando(shell, cwd, 'ping -n 30 127.0.0.1', c.signal)).rejects.toThrow('alto'); expect(Date.now() - t).toBeLessThan(8000);

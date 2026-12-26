@@ -19,6 +19,12 @@ test('un ajuste dañado no arrastra a los demás', () => {
   expect(new AlmacenAjustes(f).leer()).toMatchObject({ idioma: 'es', opacidad: 30 });
   writeFileSync(f, '{roto'); expect(new AlmacenAjustes(f).leer().opacidad).toBe(85);
 });
+test('listas y permisos dañados: se conserva lo válido y nunca se vuelve más permisivo', () => {
+  const f = nuevo('a.json'), bueno = { id: 'a', nombre: 'A', url: 'http://localhost:1/v1' };
+  writeFileSync(f, JSON.stringify({ compatibles: [bueno, { id: '../x' }], mcp: [7], permisos: { leer: 'xx', editar: 'siempre' } }));
+  expect(new AlmacenAjustes(f).leer()).toMatchObject({ compatibles: [bueno], mcp: [], permisos: { leer: 'preguntar', editar: 'siempre', ejecutar: 'preguntar' } });
+  expect(new AlmacenAjustes(nuevo('b.json')).leer().permisos.leer).toBe('siempre');
+});
 test('historial: sin repetidos, reciente primero y comodines literales', () => {
   const f = nuevo('h.db'), h = new Historial(abrirBase(f));
   for (const c of ['git status', 'echo 100%', 'dir', 'git status', '  ']) h.guardar(bloque(c));

@@ -35,7 +35,7 @@ function oCancelar<T>(promesa: Promise<T>, senal: AbortSignal): Promise<T> {
   });
 }
 
-async function autorizar(o: OpcionesAgente, concedidos: Set<string>, id: string, p: Preparada): Promise<void> {
+async function autorizar(o: OpcionesAgente, concedidos: Set<string>, id: string, p: Omit<Preparada, 'ejecutar' | 'calcularDiff'>, calcularDiff?: () => Promise<string>): Promise<void> {
   // Los prohibidos van antes que cualquier permiso.
   if (p.comando !== undefined) {
     const comando = normalizar(p.comando);
@@ -45,10 +45,16 @@ async function autorizar(o: OpcionesAgente, concedidos: Set<string>, id: string,
   const accion: Accion = p.accion;
   const nivel = o.permisos[accion];
   if (nivel === 'nunca') throw new Error(`El usuario no permite la acción «${accion}».`);
+  let diff: string | undefined;
+  if (calcularDiff) {
+    // Los errores de una edición revelan el contenido del archivo: antes de abrirlo hace falta permiso para leerlo.
+    await autorizar(o, concedidos, `${id}:leer`, { ...p, accion: 'leer' });
+    diff = await calcularDiff();
+  }
   // Los comandos y las herramientas MCP se conceden de uno en uno; leer y editar, como acción.
   const clave = accion === 'mcp' ? `${accion}:${p.titulo}` : p.comando === undefined ? accion : `${accion}:${p.comando}`;
   if (!p.obligatorio && (nivel === 'siempre' || concedidos.has(clave))) return;
-  const { titulo, comando, diff, ruta } = p;
+  const { titulo, comando, ruta } = p;
   const solicitud: SolicitudPermiso = { id, accion, titulo, comando, diff, ruta };
   o.emitir({ tipo: 'permiso', solicitud });
   const respuesta = await oCancelar(o.pedirPermiso(solicitud), o.senal);
@@ -60,7 +66,7 @@ async function correr(o: OpcionesAgente, concedidos: Set<string>, l: Llamada): P
   const herramienta = o.herramientas.find((h) => h.nombre === l.nombre);
   if (!herramienta) throw new Error(`No existe la herramienta «${l.nombre}».`);
   const preparada = await herramienta.preparar(l.entrada);
-  await autorizar(o, concedidos, l.id, preparada);
+  await autorizar(o, concedidos, l.id, preparada, preparada.calcularDiff);
   o.senal.throwIfAborted();
   return oCancelar(preparada.ejecutar(o.senal), o.senal);
 }

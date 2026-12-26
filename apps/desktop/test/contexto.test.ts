@@ -32,10 +32,10 @@ test('MCP: herramientas, secretos y aislamiento del entorno', async () => {
   process.env.OCR_AJENA = 'privada';
   const s: ServidorMcp = { tipo: 'comando', id: 'p', nombre: 'Prueba', activo: true, comando: process.execPath, args: [path.join(import.meta.dirname, 'servidor-mcp.mjs')], secretos: ['CLAVE'] };
   const roto: ServidorMcp = { ...s, id: 'roto', comando: 'no-existe-este-programa', secretos: [] };
-  lista = [s, roto]; await mcp.cambiar(s, { CLAVE: 's3' });
+  lista = [s, roto]; await mcp.cambiar(s, { CLAVE: 'secreto-3' });
   expect(await mcp.probar('p')).toEqual(['saludar', 'fallar']); await expect(mcp.probar('roto')).rejects.toMatchObject({ codigo: 'red' });
   const h = await mcp.herramientas(), senal = new AbortController().signal; expect(h.map((x) => x.nombre)).toEqual(['mcp__p__saludar', 'mcp__p__fallar']);
-  const p = await h[0]!.preparar({ a: 'ñ' }); expect(p.accion).toBe('mcp'); expect(await p.ejecutar(senal)).toBe('hola ñ s3 -');
+  const p = await h[0]!.preparar({ a: 'ñ' }); expect(p.accion).toBe('mcp'); expect(await p.ejecutar(senal)).toBe('hola ñ ••• -');
   await expect((await h[1]!.preparar({})).ejecutar(senal)).rejects.toThrow('malo');
   // Al cambiar el programa, el secreto anterior no se entrega al nuevo.
   const otro = { ...s, args: [...s.args, 'x'] }; lista = [otro]; await mcp.cambiar(otro, {});

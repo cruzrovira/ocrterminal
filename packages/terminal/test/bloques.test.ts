@@ -1,6 +1,6 @@
 import xterm from '@xterm/headless';
 import { expect, test, vi } from 'vitest';
-import { aBloque, Bloques } from '../src/bloques.ts';
+import { aBloque, Bloques, teclasDe } from '../src/bloques.ts';
 
 const b64 = (t: string) => Buffer.from(t).toString('base64');
 const m = (x: string, s = 'ok') => `\x1b]6973;${s};${x}\x07`;
@@ -44,3 +44,4 @@ test('un comando en curso no tiene código', async () => {
   await escribir(`${prompt()}x\r\n${m(`E;${b64('x')}`)}${m('C')}parcial`);
   expect(b.lista[0]!.codigo).toBeNull(); expect(b.enPrompt).toBe(false);
 });
+test('un comando guardado no puede enviar secuencias de control', () => { expect(teclasDe('echo\x1b]0;x\x07\x03 a\n', 'bash', true)).toBe('echo]0;x a\r'); });

@@ -25,7 +25,8 @@ afterAll(() => rm(base, { recursive: true, force: true }));
 
 const usar = async (nombre: string, entrada: Record<string, unknown>, salida = { salida: '', codigo: 0 }) => {
   const h = crearHerramientas({ raiz, ejecutar: async () => salida }).find((x) => x.nombre === nombre)!;
-  return h.preparar(entrada);
+  const p = await h.preparar(entrada);
+  return { ...p, diff: await p.calcularDiff?.() };
 };
 const senal = new AbortController().signal;
 

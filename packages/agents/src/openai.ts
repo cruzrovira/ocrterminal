@@ -2,7 +2,7 @@
  * Responses API, con clave ('openai') o con el plan ChatGPT ('chatgpt'):
  * https://developers.openai.com/siwc/token-sharing-open-source/models-and-inference
  */
-import type { AgentProvider, Mensaje, Parte, EventoModelo, Peticion, ProveedorId } from '@ocr/contracts';
+import { ErrorIa, type AgentProvider, type Mensaje, type Parte, type EventoModelo, type Peticion, type ProveedorId } from '@ocr/contracts';
 import { argumentos, conReintentos, cortado, detalle, errorDe, json, pedir, pedirJson, sse } from './comun.ts';
 
 export interface OpcionesOpenAI { obtenerToken: () => Promise<string> | string; id: 'openai' | 'chatgpt'; fetch?: typeof fetch; base?: string }
@@ -24,7 +24,8 @@ export function crearOpenAI({ obtenerToken, id, fetch: f = fetch, base = 'https:
     let token: string;
     try {
       token = await obtenerToken();
-    } catch {
+    } catch (e) {
+      if (e instanceof ErrorIa) throw e; // un fallo de red al renovar no es una sesión caducada
       throw errorDe(401, {});
     }
     return { token, headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' } };

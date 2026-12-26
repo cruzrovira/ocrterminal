@@ -6,6 +6,9 @@ $global:__ocr = @{
 }
 Remove-Item Env:OCR_SECRETO -ErrorAction SilentlyContinue
 
+# El editor de ocrterminal envía Alt+Intro para añadir líneas sin ejecutar.
+Set-PSReadLineKeyHandler -Chord 'Alt+Enter' -Function AddLine -ErrorAction SilentlyContinue
+
 function global:__ocr_marca([string]$m) { "$([char]27)]6973;$($global:__ocr.Secreto);$m$([char]7)" }
 function global:__ocr_b64([string]$t) { [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($t)) }
 

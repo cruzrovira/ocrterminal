@@ -2,7 +2,7 @@ import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import type { Accion, Herramienta } from '@ocr/contracts';
 import { diffUnificado } from './diff.ts';
-import { esSensible, resolverRuta, type Ruta } from './rutas.ts';
+import { esSensible, estaEnAlguna, resolverRuta, type Ruta } from './rutas.ts';
 
 const MAXIMO_ARCHIVO = 5_000_000;
 const MAXIMO_BUSCABLE = 1_000_000;
@@ -16,7 +16,8 @@ export interface Preparada {
   titulo: string;
   comando?: string;
   ruta?: string;
-  diff?: string;
+  /** Calcula el diff de una edición. Lee el archivo: exige antes el permiso de lectura. */
+  calcularDiff?(): Promise<string>;
   /** Fuera de la raíz o archivo sensible: se pregunta siempre. */
   obligatorio: boolean;
   /** Devuelve el resultado para el modelo; los fallos se lanzan como Error. */
@@ -27,6 +28,8 @@ export interface OpcionesHerramientas {
   raiz: string;
   /** Debe ejecutar el comando en `raiz`. */
   ejecutar: (comando: string, senal: AbortSignal) => Promise<{ salida: string; codigo: number }>;
+  /** Carpetas en las que siempre se pregunta (la configuración de la propia aplicación). */
+  protegidas?: string[];
 }
 
 type Campo = { type: 'string' | 'integer'; description: string; opcional?: true };
@@ -86,7 +89,7 @@ async function leerTexto(ruta: string, maximo = MAXIMO_ARCHIVO): Promise<string 
   }
 }
 
-export function crearHerramientas({ raiz, ejecutar }: OpcionesHerramientas): HerramientaLocal[] {
+export function crearHerramientas({ raiz, ejecutar, protegidas = [] }: OpcionesHerramientas): HerramientaLocal[] {
   const ruta = { type: 'string', description: 'Ruta relativa a la carpeta de trabajo, o absoluta.' } as const;
 
   /** Resuelve la ruta y devuelve una comprobación de que sigue apuntando al mismo sitio al ejecutar. */
@@ -95,20 +98,25 @@ export function crearHerramientas({ raiz, ejecutar }: OpcionesHerramientas): Her
     const confirmar = async () => {
       if ((await resolverRuta(raiz, entrada)).real !== r.real) throw new Error('La ruta cambió de destino; no se hizo nada.');
     };
-    return { ...r, confirmar, obligatorio: r.fuera || r.sensible };
+    return { ...r, confirmar, obligatorio: r.fuera || r.sensible || (await estaEnAlguna(protegidas, r.real)) };
   }
 
   async function cambio(nombre: string, entrada: string, calcular: (antes: string | null) => string): Promise<Preparada> {
     const s = await situar(entrada);
-    const antes = await leerTexto(s.real);
-    const despues = calcular(antes);
+    let antes: string | null = null, despues: string | undefined;
     const enGit = s.real.toLowerCase().split(/[\\/]/).includes('.git');
     return {
       accion: 'editar', titulo: `${nombre}: ${entrada}`, ruta: s.real,
-      diff: recortar(diffUnificado(entrada.replaceAll('\\', '/'), antes ?? '', despues), MAXIMO_DIFF),
       // Escribir en .git permite instalar ganchos que ejecutan código.
       obligatorio: s.obligatorio || enGit,
+      async calcularDiff() {
+        await s.confirmar();
+        antes = await leerTexto(s.real);
+        despues = calcular(antes);
+        return recortar(diffUnificado(entrada.replaceAll('\\', '/'), antes ?? '', despues), MAXIMO_DIFF);
+      },
       async ejecutar() {
+        if (despues === undefined) throw new Error('Edición sin preparar.');
         await s.confirmar();
         if ((await leerTexto(s.real)) !== antes) throw new Error('El archivo cambió desde que se preparó la edición; vuelve a leerlo.');
         await mkdir(dirname(s.real), { recursive: true });

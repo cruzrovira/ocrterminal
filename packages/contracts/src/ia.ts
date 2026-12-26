@@ -42,10 +42,9 @@ export const ACCIONES = ['leer', 'editar', 'ejecutar', 'mcp'] as const;
 export type Accion = (typeof ACCIONES)[number];
 export const NIVELES = ['preguntar', 'siempre', 'nunca'] as const;
 export type Nivel = (typeof NIVELES)[number];
-export const esquemaPermisos = z.object({
-  leer: z.enum(NIVELES).catch('siempre'), editar: z.enum(NIVELES).catch('preguntar'),
-  ejecutar: z.enum(NIVELES).catch('preguntar'), mcp: z.enum(NIVELES).catch('preguntar'),
-});
+/** Ausente toma el predeterminado; un valor dañado pasa a preguntar, nunca a algo más permisivo. */
+const nivel = (inicial: Nivel) => z.unknown().optional().transform((v): Nivel => (v === undefined ? inicial : NIVELES.find((n) => n === v) ?? 'preguntar'));
+export const esquemaPermisos = z.object({ leer: nivel('siempre'), editar: nivel('preguntar'), ejecutar: nivel('preguntar'), mcp: nivel('preguntar') });
 export type Permisos = z.infer<typeof esquemaPermisos>;
 
 export interface SolicitudPermiso { id: string; accion: Accion; titulo: string; comando?: string; diff?: string; ruta?: string }
@@ -60,6 +59,6 @@ export type EventoAgente =
   | { tipo: 'error'; codigo: CodigoErrorIa; mensaje: string };
 
 export interface Adjunto { tipo: 'bloque' | 'archivo'; titulo: string; contenido: string }
-export interface Envio { conversacionId?: string; proveedor: ProveedorId; modelo: string; texto: string; adjuntos: Adjunto[]; cwd: string | null; /** En 'plan' el agente solo lee y termina con un plan. */ modo?: 'normal' | 'plan' }
+export interface Envio { conversacionId?: string; proveedor: ProveedorId; modelo: string; texto: string; adjuntos: Adjunto[]; cwd: string | null; /** Shell del panel: se usa para los comandos y para interpretar `cwd`. */ shellId?: string | null; /** En 'plan' el agente solo lee y termina con un plan. */ modo?: 'normal' | 'plan' }
 export interface ResumenConversacion { id: string; titulo: string; proveedor: ProveedorId; modelo: string; actualizada: number }
 export interface Conversacion extends ResumenConversacion { mensajes: Mensaje[]; cwd: string | null }

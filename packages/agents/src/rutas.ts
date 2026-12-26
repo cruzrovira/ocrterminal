@@ -7,15 +7,22 @@ export interface Ruta { real: string; fuera: boolean; sensible: boolean }
 const SENSIBLES = [
   /^\.env/, /\.env$/, /\.(pem|key|pfx|p12|ppk|jks|keystore)$/, /^id_(rsa|dsa|ecdsa|ed25519)(_sk)?$/,
   /^(\.npmrc|\.pypirc|\.netrc|_netrc|\.git-credentials|auth\.json)$/,
+  /^(application_default_credentials\.json|hosts\.yml)$/,
   /^\.?(credentials|secrets?)(\.(json|ya?ml|ini|toml|txt|xml))?$/,
 ];
-const CARPETAS_SENSIBLES = new Set(['.ssh', '.aws', '.gnupg', '.azure', '.kube']);
+const CARPETAS_SENSIBLES = new Set(['.ssh', '.aws', '.gnupg', '.azure', '.kube', '.docker']);
 
 export function esSensible(ruta: string): boolean {
   const partes = ruta.toLowerCase().split(/[\\/]+/);
   const nombre = partes.at(-1) ?? '';
   return SENSIBLES.some((r) => r.test(nombre)) || partes.some((p) => CARPETAS_SENSIBLES.has(p))
     || (partes.at(-2) === '.git' && nombre === 'config');
+}
+
+/** Compara también las rutas reales: la carpeta puede ser un enlace. */
+export async function estaEnAlguna(carpetas: string[], ruta: string): Promise<boolean> {
+  for (const c of carpetas) if (dentro(c, ruta) || dentro(await realpath(c).catch(() => c), ruta)) return true;
+  return false;
 }
 
 function dentro(raiz: string, ruta: string): boolean {

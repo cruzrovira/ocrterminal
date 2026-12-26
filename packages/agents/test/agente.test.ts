@@ -77,8 +77,22 @@ describe('permisos', () => {
     const concedidos = new Set<string>();
     const escribir = (ruta: string) => ({ llamadas: [llamada('escribir_archivo', { ruta, contenido: 'n' })] });
     await correr([escribir('b.txt'), { texto: '.' }], { respuestas: ['permitirSesion'], concedidos });
-    const r = await correr([escribir('c.txt'), escribir('.env'), escribir('.env'), escribir('../fuera-ocr.txt'), { texto: '.' }], { respuestas: ['permitirSesion', 'denegar', 'denegar'], concedidos });
-    expect(r.pedidos.map((p) => p.titulo)).toEqual(['escribir_archivo: .env', 'escribir_archivo: .env', 'escribir_archivo: ../fuera-ocr.txt']);
+    const r = await correr([escribir('c.txt'), escribir('.env'), escribir('.env'), escribir('../fuera-ocr.txt'), { texto: '.' }], { respuestas: ['permitirSesion', 'permitirSesion', 'permitirSesion', 'denegar', 'denegar'], concedidos });
+    expect(r.pedidos.map((p) => `${p.accion} ${p.titulo.split(': ')[1]}`)).toEqual(['leer .env', 'editar .env', 'leer .env', 'editar .env', 'leer ../fuera-ocr.txt']);
+  });
+
+  it('los errores de una edición no revelan archivos sin permiso', async () => {
+    const guion = [{ llamadas: [llamada('editar_archivo', { ruta: '.env', antiguo: 'x=2', nuevo: '' })] }, { texto: '.' }];
+    const negado = await correr(guion, { permisos: { leer: 'siempre', editar: 'nunca', ejecutar: 'nunca', mcp: 'nunca' } });
+    expect(negado.pedidos).toEqual([]); expect(negado.resultados[0]!.contenido).not.toContain('aparece');
+    const denegado = await correr(guion);
+    expect(denegado.pedidos).toMatchObject([{ accion: 'leer' }]); expect(denegado.resultados[0]!.contenido).toContain('denegó');
+  });
+
+  it('la configuración de la aplicación siempre se pregunta', async () => {
+    const herramientas = crearHerramientas({ raiz, protegidas: [join(raiz, 'datos')], ejecutar: async () => ({ salida: '', codigo: 0 }) });
+    const r = await correr([{ llamadas: [llamada('escribir_archivo', { ruta: 'datos/ajustes.json', contenido: '{}' })] }, { texto: '.' }], { herramientas, permisos: { leer: 'siempre', editar: 'siempre', ejecutar: 'siempre', mcp: 'siempre' } });
+    expect(r.pedidos).toHaveLength(1); expect(r.resultados[0]!.error).toBe(true);
   });
 
   it('lo externo y lo sensible se pregunta aunque el nivel sea siempre; «nunca» lo niega', async () => {

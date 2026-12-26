@@ -1,5 +1,14 @@
 import type { IMarker, Terminal } from '@xterm/xterm';
-import type { Bloque } from '@ocr/contracts';
+import type { Bloque, TipoShell } from '@ocr/contracts';
+
+/** Teclas que envían un comando completo, con sus saltos de línea, como una sola orden. */
+export function teclasDe(comando: string, tipo: TipoShell | null, pegadoEntreCorchetes: boolean): string {
+  // Sin caracteres de control: un comando guardado no debe poder enviar secuencias a la shell.
+  const lineas = comando.replace(/\r?\n/g, '\r').replace(/[\x00-\x08\x0a-\x0c\x0e-\x1f\x7f]/g, '').replace(/\r+$/, '');
+  if (!lineas.includes('\r')) return `${lineas}\r`;
+  if (tipo === 'pwsh' || tipo === 'powershell') return `${lineas.replaceAll('\r', '\x1b\r')}\r`;
+  return pegadoEntreCorchetes ? `\x1b[200~${lineas}\x1b[201~\r` : `${lineas}\r`;
+}
 
 /** Bloque con su posición en el búfer de xterm. */
 export interface BloqueVivo extends Bloque { marcaInicio?: IMarker; marcaCuerpo?: IMarker; marcaFin?: IMarker; finX: number }
@@ -47,16 +56,17 @@ export class Bloques {
       this.comando = numero !== undefined && numero === this.ultimoNumero ? '' : texto(valor);
       this.ultimoNumero = numero;
     }
-    else if (tipo === 'C') this.empezar();
+    else if (tipo === 'C') { if (this.actual) this.terminar(Number(valor || 0)); this.empezar(); }
     else if (tipo === 'D') this.terminar(Number(valor));
   }
 
   private empezar() {
     this.enPrompt = false;
+    const cuerpo = this.term.registerMarker(0);
     this.actual = {
       // La shell no informa de comandos que decide no guardar (HISTCONTROL en bash): se leen de la pantalla.
       id: crypto.randomUUID(), comando: this.comando || this.leerComando(), sinHistorial: !this.comando, salida: '', codigo: null, cwd: this.cwd, inicio: Date.now(), ms: 0,
-      truncado: false, finX: 0, marcaInicio: this.prompt, marcaCuerpo: this.term.registerMarker(0),
+      truncado: false, finX: 0, marcaInicio: this.prompt ?? cuerpo, marcaCuerpo: cuerpo,
     };
     this.prompt = undefined; this.comando = '';
     this.lista.push(this.actual);

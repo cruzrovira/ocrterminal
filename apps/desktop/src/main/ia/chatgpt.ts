@@ -13,7 +13,7 @@ interface Cuenta { clienteId: string; sub: string; idToken: string; acceso: stri
 interface RespuestaToken { access_token: string; refresh_token: string; id_token?: string; expires_in: number; scope?: string }
 export interface OpcionesChatGPT { credenciales: Credenciales; abrir: (url: string) => Promise<void>; paginaFinal: () => string; fetch?: typeof fetch; emisor?: string; esperaMs?: number }
 
-const iguales = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+const iguales = (a: string, b: string) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y); };
 
 export class CuentaChatGPT {
   private readonly f: typeof fetch;
@@ -78,8 +78,10 @@ export class CuentaChatGPT {
   }
 
   private async renovar(c: Cuenta) {
-    const r = await this.pedirToken({ grant_type: 'refresh_token', client_id: c.clienteId, refresh_token: c.renovacion, resource: RECURSO }, () => this.o.credenciales.borrar('chatgpt'));
-    if (this.cuenta) this.guardar({ clienteId: c.clienteId, sub: c.sub, idToken: r.id_token ?? c.idToken }, r); // pudo desconectarse mientras tanto
+    // Mientras tanto se pudo desconectar o conectar otra cuenta: esa no se toca.
+    const vigente = () => this.cuenta?.renovacion === c.renovacion;
+    const r = await this.pedirToken({ grant_type: 'refresh_token', client_id: c.clienteId, refresh_token: c.renovacion, resource: RECURSO }, () => { if (vigente()) this.o.credenciales.borrar('chatgpt'); });
+    if (vigente()) this.guardar({ clienteId: c.clienteId, sub: c.sub, idToken: r.id_token ?? c.idToken }, r);
     return r.access_token;
   }
   private guardar(c: Pick<Cuenta, 'clienteId' | 'sub' | 'idToken'>, r: RespuestaToken) {
@@ -103,9 +105,9 @@ export class CuentaChatGPT {
       const reloj = setTimeout(() => mal(new ErrorIa('cancelado', 'Se agotó el tiempo para iniciar sesión')), this.o.esperaMs ?? 300_000);
       senal.addEventListener('abort', () => { clearTimeout(reloj); mal(new ErrorIa('cancelado', 'Inicio de sesión cancelado')); });
       servidor.on('request', (pet, res) => {
-        const u = new URL(pet.url ?? '/', 'http://127.0.0.1');
+        const u = URL.parse(`http://127.0.0.1${pet.url ?? '/'}`);
         // Otra página podría llamar a este puerto: sin el estado correcto no se hace nada.
-        if (pet.method !== 'GET' || u.pathname !== '/auth/callback' || !iguales(u.searchParams.get('state') ?? '', estado)) { res.writeHead(404).end(); return; }
+        if (!u || pet.method !== 'GET' || u.pathname !== '/auth/callback' || !iguales(u.searchParams.get('state') ?? '', estado)) { res.writeHead(404).end(); return; }
         clearTimeout(reloj);
         res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': "default-src 'none'", connection: 'close' }).end(this.o.paginaFinal());
         if (u.searchParams.has('error')) mal(new ErrorIa(u.searchParams.get('error') === 'access_denied' ? 'cancelado' : 'autenticacion', 'No se autorizó el acceso')); else ok(u.searchParams);

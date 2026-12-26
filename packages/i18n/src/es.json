@@ -1,7 +1,88 @@
 {
-  "ventana": { "minimizar": "Minimizar", "maximizar": "Maximizar", "cerrar": "Cerrar" },
-  "bloque": { "copiar": "Copiar salida", "copiado": "Copiado", "correcto": "Correcto", "error": "Error {{codigo}}", "enCurso": "En ejecución", "truncado": "Salida incompleta: superó el historial" },
-  "terminal": { "terminada": "La sesión terminó con el código {{codigo}}", "sinShell": "No se encontró ninguna shell compatible" },
-  "ia": { "vuelve": "Listo. Ya puedes cerrar esta página y volver a ocrterminal." },
-  "ajustes": { "titulo": "Ajustes", "idioma": "Idioma", "opacidad": "Opacidad", "desenfoque": "Desenfoque", "abrir": "Abrir ajustes" }
+  "ventana": {
+    "minimizar": "Minimizar",
+    "maximizar": "Maximizar",
+    "cerrar": "Cerrar"
+  },
+  "bloque": {
+    "copiar": "Copiar salida",
+    "copiado": "Copiado",
+    "correcto": "Correcto",
+    "error": "Error {{codigo}}",
+    "enCurso": "En ejecución",
+    "truncado": "Salida incompleta: superó el historial",
+    "copiarComando": "Copiar comando",
+    "repetir": "Volver a ejecutar"
+  },
+  "terminal": {
+    "terminada": "La sesión terminó con el código {{codigo}}",
+    "sinShell": "No se encontró ninguna shell compatible"
+  },
+  "ia": {
+    "vuelve": "Listo. Ya puedes cerrar esta página y volver a ocrterminal."
+  },
+  "ajustes": {
+    "titulo": "Ajustes",
+    "idioma": "Idioma",
+    "opacidad": "Opacidad",
+    "desenfoque": "Desenfoque",
+    "abrir": "Abrir ajustes",
+    "tema": "Tema",
+    "fuente": "Fuente",
+    "tamano": "Tamaño de fuente",
+    "shell": "Shell predeterminada",
+    "shellAuto": "Automática"
+  },
+  "tema": {
+    "oscuro": "OCR oscuro",
+    "grafito": "Grafito",
+    "bosque": "Bosque",
+    "ciruela": "Ciruela",
+    "claro": "OCR claro",
+    "papel": "Papel"
+  },
+  "pestana": {
+    "lista": "Pestañas",
+    "cerrar": "Cerrar pestaña {{titulo}}",
+    "sinTitulo": "Terminal",
+    "elegirShell": "Elegir shell"
+  },
+  "panel": {
+    "nombre": "Panel {{nombre}}",
+    "cerrar": "Cerrar panel",
+    "divisor": "Tamaño de los paneles"
+  },
+  "editor": {
+    "etiqueta": "Comando",
+    "ayuda": "Escribe un comando · Mayús+Intro añade una línea"
+  },
+  "busqueda": {
+    "etiqueta": "Buscar en la terminal",
+    "anterior": "Coincidencia anterior",
+    "siguiente": "Coincidencia siguiente",
+    "cerrar": "Cerrar búsqueda",
+    "nada": "Sin resultados"
+  },
+  "historial": {
+    "titulo": "Buscar en el historial",
+    "vacio": "No hay comandos que coincidan"
+  },
+  "accion": {
+    "pestanaNueva": "Nueva pestaña",
+    "pestanaCerrar": "Cerrar pestaña",
+    "pestanaSiguiente": "Pestaña siguiente",
+    "pestanaAnterior": "Pestaña anterior",
+    "panelCerrar": "Cerrar panel",
+    "dividirDerecha": "Dividir a la derecha",
+    "dividirAbajo": "Dividir abajo",
+    "panelSiguiente": "Panel siguiente",
+    "panelAnterior": "Panel anterior",
+    "ajustes": "Ajustes",
+    "buscar": "Buscar en la terminal",
+    "historial": "Buscar en el historial",
+    "copiar": "Copiar",
+    "pegar": "Pegar",
+    "bloqueAnterior": "Bloque anterior",
+    "bloqueSiguiente": "Bloque siguiente"
+  }
 }

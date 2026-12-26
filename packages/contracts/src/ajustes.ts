@@ -5,6 +5,9 @@ import { esquemaServidorMcp } from './mcp.ts';
 export const IDIOMAS = ['es', 'en'] as const;
 export type Idioma = (typeof IDIOMAS)[number];
 
+/** Descarta los elementos no válidos sin perder los demás. */
+const lista = <T extends z.ZodType>(e: T) => z.unknown().optional().transform((v): z.output<T>[] => (Array.isArray(v) ? v : []).flatMap((x) => { const r = e.safeParse(x); return r.success ? [r.data] : []; }));
+
 /** Cada campo tiene `.catch`: un valor dañado o de otra versión vuelve al predeterminado sin perder el resto. */
 export const esquemaAjustes = z.object({
   idioma: z.enum(IDIOMAS).catch('es'),
@@ -17,12 +20,12 @@ export const esquemaAjustes = z.object({
   shell: z.string().nullable().catch(null),
   proveedor: z.string().nullable().catch(null),
   modelo: z.string().nullable().catch(null),
-  permisos: esquemaPermisos.catch({ leer: 'siempre', editar: 'preguntar', ejecutar: 'preguntar', mcp: 'preguntar' }),
+  permisos: z.unknown().optional().transform((v) => esquemaPermisos.parse(typeof v === 'object' && v ? v : {})),
   /** Fragmentos de comando que el agente nunca ejecuta; prevalecen sobre cualquier permiso. */
-  comandosProhibidos: z.array(z.string().min(1)).catch(['rm -rf /', 'format ', 'diskpart', 'Remove-Item -Recurse C:\\', 'git push --force', 'shutdown']),
+  comandosProhibidos: z.array(z.string().min(1)).catch(['rm -rf /', 'Format-Volume', 'format c:', 'diskpart', 'Remove-Item -Recurse C:\\', 'git push --force', 'shutdown']),
   /** Endpoints compatibles con OpenAI (OpenRouter, Ollama…). La clave se guarda aparte, cifrada. */
-  compatibles: z.array(z.object({ id: z.string().regex(/^[\w-]+$/), nombre: z.string().min(1), url: z.url({ protocol: /^https?$/ }) })).catch([]),
-  mcp: z.array(esquemaServidorMcp).catch([]),
+  compatibles: lista(z.object({ id: z.string().regex(/^[\w-]+$/), nombre: z.string().min(1), url: z.url({ protocol: /^https?$/ }) })),
+  mcp: lista(esquemaServidorMcp),
 });
 export type Ajustes = z.infer<typeof esquemaAjustes>;
 export const leerAjustes = (v: unknown): Ajustes => esquemaAjustes.parse(typeof v === 'object' && v ? v : {});

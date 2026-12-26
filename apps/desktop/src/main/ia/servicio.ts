@@ -11,11 +11,13 @@ import type { Credenciales } from './credenciales.ts';
 
 /** La clave de un endpoint propio queda ligada a su origen: cambiar la URL obliga a escribirla de nuevo. */
 interface ClaveGuardada { clave: string; origen?: string }
-interface Curso { control: AbortController; permisos: Map<string, (r: RespuestaPermiso) => void> }
+interface Curso { borrada?: boolean; control: AbortController; permisos: Map<string, (r: RespuestaPermiso) => void> }
+/** Carpeta vista desde Windows: las de WSL se abren a través de su recurso local. */
+const raizDe = (cwd: string, shell?: Shell) => (shell?.tipo === 'wsl' && cwd.startsWith('/') ? `\\\\wsl.localhost\\${shell.distro}${cwd.replaceAll('/', '\\')}` : cwd);
 export interface OpcionesIa {
   credenciales: Credenciales; chatgpt: CuentaChatGPT; conversaciones: Conversaciones; ajustes: () => Ajustes;
   mcp: ServiciosMcp; datos: string;
-  shell: () => Promise<Shell | undefined>; emitir: (conversacionId: string, e: EventoAgente) => void;
+  shell: (id?: string | null) => Promise<Shell | undefined>; emitir: (conversacionId: string, e: EventoAgente) => void;
 }
 
 export class ServicioIa {
@@ -55,8 +57,10 @@ export class ServicioIa {
   async guardarClave(id: ProveedorId, clave: string) {
     const k = clave.trim();
     if (!k || id === 'chatgpt') throw new ErrorIa('autenticacion', 'Clave no válida');
+    // El origen se fija antes de esperar: la URL podría cambiar durante la comprobación.
+    const origen = id.startsWith('compatible:') ? { origen: new URL(this.compatible(id).url).origin } : {};
     await this.crear(id, k).modelos(AbortSignal.timeout(20000));
-    this.o.credenciales.guardar(id, { clave: k, ...(id.startsWith('compatible:') ? { origen: new URL(this.compatible(id).url).origin } : {}) } satisfies ClaveGuardada);
+    this.o.credenciales.guardar(id, { clave: k, ...origen } satisfies ClaveGuardada);
   }
   async desconectar(id: ProveedorId) { if (id === 'chatgpt') await this.o.chatgpt.desconectar(); else this.o.credenciales.borrar(id); }
   modelos(id: ProveedorId): Promise<Modelo[]> { return this.crear(id).modelos(AbortSignal.timeout(20000)); }
@@ -64,28 +68,30 @@ export class ServicioIa {
   async enviar(e: Envio): Promise<{ conversacionId: string }> {
     const previa = e.conversacionId ? this.o.conversaciones.abrir(e.conversacionId) : null;
     if (previa && this.cursos.has(previa.id)) throw new ErrorIa('otro', 'La conversación ya tiene una respuesta en curso');
-    const proveedor = this.crear(e.proveedor), id = previa?.id ?? randomUUID();
-    const curso: Curso = { control: new AbortController(), permisos: new Map() };
-    this.cursos.set(id, curso);
+    const proveedor = this.crear(e.proveedor), shell = await this.o.shell(e.shellId), id = previa?.id ?? randomUUID();
     const adjuntos = e.adjuntos.map((a) => `<adjunto tipo="${a.tipo}" titulo=${JSON.stringify(a.titulo)}>\n${a.contenido}\n</adjunto>`);
     const c: Conversacion = previa ?? { id, titulo: e.texto.trim().split('\n')[0]!.slice(0, 80), proveedor: e.proveedor, modelo: e.modelo, cwd: e.cwd, actualizada: 0, mensajes: [] };
+    const cwd = e.cwd ?? c.cwd ?? os.homedir();
     Object.assign(c, { proveedor: e.proveedor, modelo: e.modelo, actualizada: Date.now() });
-    c.mensajes.push({ rol: 'usuario', partes: [{ tipo: 'texto', texto: [...adjuntos, expandirSkill(e.texto, skills(e.cwd ?? c.cwd ?? os.homedir()))].join('\n\n') }] });
+    c.mensajes.push({ rol: 'usuario', partes: [{ tipo: 'texto', texto: [...adjuntos, expandirSkill(e.texto, skills(raizDe(cwd, shell)))].join('\n\n') }] });
     this.o.conversaciones.guardar(c);
+    const curso: Curso = { control: new AbortController(), permisos: new Map() };
+    this.cursos.set(id, curso);
     // Se responde antes de empezar para que la interfaz conozca el identificador al llegar los eventos.
-    setImmediate(() => void this.correr(proveedor, c, curso, e.cwd ?? c.cwd ?? os.homedir(), e.modo === 'plan'));
+    setImmediate(() => void this.correr(proveedor, c, curso, shell, cwd, e.modo === 'plan'));
     return { conversacionId: id };
   }
 
-  private async correr(proveedor: AgentProvider, c: Conversacion, curso: Curso, cwd: string, plan: boolean) {
+  private async correr(proveedor: AgentProvider, c: Conversacion, curso: Curso, shell: Shell | undefined, cwd: string, plan: boolean) {
     const emitir = (ev: EventoAgente) => this.o.emitir(c.id, ev), ajustes = this.o.ajustes(), senal = curso.control.signal;
+    const raiz = raizDe(cwd, shell);
     try {
-      const shell = await this.o.shell();
-      const locales = crearHerramientas({ raiz: cwd, ejecutar: (cmd, s) => { if (!shell) throw new Error('No hay ninguna shell'); return ejecutarComando(shell, cwd, cmd, s); } });
-      const disponibles = [...locales, ...herramientaSkill(skills(cwd), ajustes.idioma), ...(plan ? [] : await this.o.mcp.herramientas())];
-      const propias = reglas(cwd, this.o.datos);
+      const locales = crearHerramientas({ raiz, protegidas: [this.o.datos], ejecutar: (cmd, s) => { if (!shell) throw new Error('No hay ninguna shell'); return ejecutarComando(shell, cwd, cmd, s); } });
+      const disponibles = [...locales, ...herramientaSkill(skills(raiz), ajustes.idioma), ...(plan ? [] : await this.o.mcp.herramientas())];
+      const propias = reglas(raiz, this.o.datos);
       const sistema = [promptSistema({ cwd, shell: shell?.nombre ?? '', idioma: ajustes.idioma }), plan && instruccionPlan(ajustes.idioma), propias && `<reglas>\n${propias}\n</reglas>`].filter(Boolean).join('\n\n');
-      const concedidos = this.concedidos.get(c.id) ?? new Set<string>(); this.concedidos.set(c.id, concedidos);
+      // Lo concedido en una carpeta no vale en otra.
+      const k = `${c.id}|${raiz}`, concedidos = this.concedidos.get(k) ?? new Set<string>(); this.concedidos.set(k, concedidos);
       const nuevos = await ejecutarAgente({
         proveedor, modelo: c.modelo, sistema, mensajes: c.mensajes, concedidos,
         herramientas: plan ? disponibles.filter((h) => LECTURA.has(h.nombre)) : disponibles,
@@ -97,7 +103,7 @@ export class ServicioIa {
           senal.addEventListener('abort', () => cerrar('denegar'), { once: true });
         }),
       });
-      this.o.conversaciones.guardar({ ...c, mensajes: [...c.mensajes, ...nuevos], actualizada: Date.now() });
+      if (!curso.borrada) this.o.conversaciones.guardar({ ...c, mensajes: [...c.mensajes, ...nuevos], actualizada: Date.now() });
     } catch (x) {
       emitir({ tipo: 'error', codigo: x instanceof ErrorIa ? x.codigo : 'otro', mensaje: x instanceof Error ? x.message : String(x) });
     } finally { this.cursos.delete(c.id); }
@@ -108,5 +114,8 @@ export class ServicioIa {
   conversaciones() { return this.o.conversaciones.listar(); }
   abrir(id: string) { return this.o.conversaciones.abrir(id); }
   skills(cwd: string | null) { return skills(cwd ?? os.homedir()).map(({ nombre, descripcion, origen }) => ({ nombre, descripcion, origen })); }
-  borrar(id: string) { this.cancelar(id); this.concedidos.delete(id); this.o.conversaciones.borrar(id); }
+  borrar(id: string) {
+    const curso = this.cursos.get(id); if (curso) curso.borrada = true;
+    this.cancelar(id); for (const k of this.concedidos.keys()) if (k.startsWith(`${id}|`)) this.concedidos.delete(k);
+    this.o.conversaciones.borrar(id); }
 }

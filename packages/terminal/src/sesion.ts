@@ -18,7 +18,7 @@ const rutaWsl = (p: string) => p.replace(/^([A-Za-z]):/, (_, d: string) => `/mnt
 
 export function argumentos(shell: Shell, dir: string, cwd: string): string[] {
   if (shell.tipo === 'bash') return ['--rcfile', path.join(dir, 'bash.sh').replaceAll('\\', '/'), '-i'];
-  if (shell.tipo === 'wsl') return ['-d', shell.distro!, '--cd', cwd, '--', 'bash', '--rcfile', rutaWsl(path.join(dir, 'bash.sh')), '-i'];
+  if (shell.tipo === 'wsl') return ['-d', shell.distro!, '--cd', cwd, '--exec', 'bash', '--rcfile', rutaWsl(path.join(dir, 'bash.sh')), '-i'];
   // Se carga como texto para no cambiar la política de ejecución del usuario.
   const ruta = path.join(dir, 'powershell.ps1').replaceAll("'", "''");
   return ['-NoLogo', '-NoExit', '-Command', `. ([scriptblock]::Create((Get-Content -Raw -Encoding UTF8 -LiteralPath '${ruta}')))`];
@@ -33,12 +33,14 @@ export interface SesionPty {
 
 export function abrirSesion({ shell, cols, rows, cwd, dirIntegracion }: OpcionesSesion): SesionPty {
   const secreto = randomBytes(16).toString('hex');
-  const dir = cwd && existsSync(cwd) ? cwd : os.homedir();
+  // En WSL la carpeta es una ruta de Linux que Windows no puede comprobar.
+  const linux = shell.tipo === 'wsl' && cwd?.startsWith('/') ? cwd : null;
+  const dir = cwd && !linux && existsSync(cwd) ? cwd : os.homedir();
   const env: Record<string, string | undefined> = { ...process.env, OCR_SECRETO: secreto, TERM_PROGRAM: 'ocrterminal', COLORTERM: 'truecolor', TERM: 'xterm-256color' };
   for (const k of Object.keys(env)) if (/^(ELECTRON_|VITE_|CLAUDECODE$|CLAUDE_CODE_)/i.test(k)) delete env[k];
   if (shell.tipo === 'wsl') env.WSLENV = `${env.WSLENV ? `${env.WSLENV}:` : ''}OCR_SECRETO:TERM_PROGRAM:COLORTERM`;
   // useConptyDll: el ConPTY de Windows añade espacios al final de algunas líneas (ver spikes/fase-0).
-  const p = pty.spawn(shell.ruta, argumentos(shell, dirIntegracion, dir), { name: 'xterm-256color', cols, rows, cwd: dir, env, useConptyDll: true });
+  const p = pty.spawn(shell.ruta, argumentos(shell, dirIntegracion, linux ?? dir), { name: 'xterm-256color', cols, rows, cwd: dir, env, useConptyDll: true });
   let vivo = true;
   p.onExit(() => { vivo = false; });
   return {

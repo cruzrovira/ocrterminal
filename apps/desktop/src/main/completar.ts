@@ -48,7 +48,8 @@ function scripts(cwd: string): string[] {
   const f = haciaArriba(cwd, 'package.json');
   try { return f ? Object.keys((JSON.parse(readFileSync(f, 'utf8')) as { scripts?: object }).scripts ?? {}) : []; } catch { return []; }
 }
-async function archivos(cwd: string, palabra: string, soloCarpetas: boolean): Promise<Sugerencia[]> {
+async function archivos(cwd: string | null, palabra: string, soloCarpetas: boolean): Promise<Sugerencia[]> {
+  if (!cwd) return []; // carpeta de WSL
   const corte = Math.max(palabra.lastIndexOf('/'), palabra.lastIndexOf('\\')) + 1, prefijo = palabra.slice(0, corte), resto = palabra.slice(corte).toLowerCase();
   const dir = path.resolve(cwd, prefijo.replace(/^~(?=[/\\])/, os.homedir()));
   if (dir.startsWith('\\\\')) return []; // consultar un recurso de red enviaría las credenciales de Windows
@@ -63,7 +64,7 @@ export async function completar(linea: string, cwd: string | null): Promise<Comp
   // Solo interesa el último tramo de una tubería o lista de comandos.
   const inicio = Math.max(...['|', ';', '&&', '\n'].map((s) => { const i = linea.lastIndexOf(s); return i < 0 ? 0 : i + s.length; }));
   const tramo = linea.slice(inicio), { desde, palabra } = palabraActual(tramo), antes = tramo.slice(0, desde).trim().split(/\s+/).filter(Boolean);
-  const dir = cwd && path.isAbsolute(cwd) && !cwd.startsWith('\\\\') ? cwd : os.homedir();
+  const dir = cwd?.startsWith('/') ? null : cwd && path.isAbsolute(cwd) && !cwd.startsWith('\\\\') ? cwd : os.homedir();
   const filtrar = (l: string[], tipo: Sugerencia['tipo']): Sugerencia[] => l.filter((x) => x.toLowerCase().startsWith(palabra.toLowerCase())).slice(0, MAXIMO).map((texto) => ({ texto, tipo }));
   let r: Sugerencia[] = [];
   const esRuta = /^[.~]?[/\\]|^\.\.?[/\\]|^[A-Za-z]:/.test(palabra);
@@ -71,8 +72,8 @@ export async function completar(linea: string, cwd: string | null): Promise<Comp
   else {
     const [cmd, sub] = antes as [string, string?];
     if (antes.length === 1 && SUBCOMANDOS[cmd]) r = filtrar(SUBCOMANDOS[cmd].split(' '), 'subcomando');
-    if (cmd === 'git' && sub && CON_RAMAS.has(sub)) r = filtrar(ramas(dir), 'rama');
-    if (/^(npm|pnpm|yarn)$/.test(cmd) && (sub === 'run' || (antes.length === 1 && cmd !== 'npm'))) r.push(...filtrar(scripts(dir), 'script'));
+    if (cmd === 'git' && sub && CON_RAMAS.has(sub)) r = filtrar(dir ? ramas(dir) : [], 'rama');
+    if (/^(npm|pnpm|yarn)$/.test(cmd) && (sub === 'run' || (antes.length === 1 && cmd !== 'npm'))) r.push(...filtrar(dir ? scripts(dir) : [], 'script'));
     if (!r.length || (antes.length > 1 && sub !== 'run')) r.push(...(await archivos(dir, palabra, /^(cd|sl|Set-Location|pushd)$/i.test(cmd))));
   }
   return { desde: inicio + desde, sugerencias: r.slice(0, MAXIMO) };
