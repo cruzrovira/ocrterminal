@@ -1,4 +1,5 @@
 import type { Ajustes } from './ajustes.ts';
+import type { Conversacion, Envio, EstadoProveedor, EventoAgente, Modelo, ProveedorId, RespuestaPermiso, ResumenConversacion } from './ia.ts';
 import type { Bloque, EntradaHistorial, NuevaSesion, Sesion, Shell } from './terminal.ts';
 
 export type Quitar = () => void;
@@ -25,6 +26,23 @@ export interface ApiOcr {
   historial: {
     guardar(b: Bloque): Promise<void>;
     buscar(texto: string, limite?: number): Promise<EntradaHistorial[]>;
+  };
+  ia: {
+    proveedores(): Promise<EstadoProveedor[]>;
+    /** Comprueba la clave antes de guardarla cifrada. No hay forma de volver a leerla desde la interfaz. */
+    guardarClave(id: ProveedorId, clave: string): Promise<void>;
+    /** Abre el navegador para iniciar sesión con la cuenta del usuario. */
+    conectarCuenta(id: 'chatgpt'): Promise<void>;
+    desconectar(id: ProveedorId): Promise<void>;
+    modelos(id: ProveedorId): Promise<Modelo[]>;
+    /** Resuelve al empezar; el avance llega por alEvento. */
+    enviar(e: Envio): Promise<{ conversacionId: string }>;
+    responderPermiso(conversacionId: string, solicitudId: string, r: RespuestaPermiso): void;
+    cancelar(conversacionId: string): void;
+    alEvento(f: (conversacionId: string, e: EventoAgente) => void): Quitar;
+    conversaciones(): Promise<ResumenConversacion[]>;
+    abrir(id: string): Promise<Conversacion | null>;
+    borrar(id: string): Promise<void>;
   };
   ventana(accion: AccionVentana): void;
   copiar(texto: string): Promise<void>;

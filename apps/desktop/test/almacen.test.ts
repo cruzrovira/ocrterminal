@@ -7,7 +7,7 @@ import { AlmacenAjustes } from '../src/main/ajustes.ts';
 import { abrirBase, Historial } from '../src/main/historial.ts';
 
 const nuevo = (n: string) => path.join(mkdtempSync(path.join(os.tmpdir(), 'ocr-alm-')), n);
-const bloque = (comando: string) => ({ id: 'x', comando, salida: '', codigo: 0, cwd: 'C:\\', inicio: Date.now(), ms: 5, truncado: false });
+const bloque = (comando: string) => ({ id: 'x', comando, salida: '', codigo: 0, cwd: 'C:\\', inicio: Date.now(), ms: 5, truncado: false, sinHistorial: false });
 
 test('los ajustes se conservan y empiezan en español', () => {
   const f = nuevo('a.json'), a = new AlmacenAjustes(f);

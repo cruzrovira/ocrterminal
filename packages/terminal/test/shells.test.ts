@@ -1,5 +1,5 @@
 // Integración con las shells reales instaladas en el equipo.
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, readdirSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import xterm from '@xterm/headless';
@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { Bloques } from '../src/bloques.ts';
 import { abrirSesion, detectarShells, prepararIntegracion, type SesionPty } from '../src/nodo.ts';
 
+test.runIf(process.env.LOCALAPPDATA && readdirSync(path.join(process.env.LOCALAPPDATA, 'Microsoft/WindowsApps')).includes('pwsh.exe'))('detecta PowerShell 7 de Microsoft Store', () => expect(shells.map((s) => s.id)).toContain('pwsh'));
 const dir = path.join(mkdtempSync(path.join(os.tmpdir(), 'ocr-int-')), 'con espacio');
 prepararIntegracion(dir);
 const shells = (await detectarShells()).filter((s) => s.tipo !== 'wsl');
@@ -26,10 +27,14 @@ describe.each(shells)('$nombre', (shell) => {
   });
   afterAll(() => s?.cerrar());
 
-  test('comando, salida y carpeta', async () => { const x = await ejecutar('echo hola'); expect(x).toMatchObject({ comando: 'echo hola', salida: 'hola', codigo: 0 }); expect(x.cwd!.toLowerCase()).toContain('temp'); });
+  test('comando, salida y carpeta', async () => { const x = await ejecutar('echo hola'); expect(x).toMatchObject({ comando: 'echo hola', salida: 'hola', codigo: 0, sinHistorial: false }); expect(x.cwd!.toLowerCase()).toContain('temp'); });
   test('código de salida', async () => expect((await ejecutar(esPs ? 'cmd /c exit 3' : '(exit 3)')).codigo).toBe(3));
   test('tildes y eñes', async () => expect((await ejecutar('echo "acción ñandú ¿qué?"')).salida).toBe('acción ñandú ¿qué?'));
   test('muchas líneas sin alterar', async () => { const l = (await ejecutar(esPs ? '1..2000' : 'seq 2000')).salida.split('\n'); expect(l).toHaveLength(2000); expect(l.every((v, i) => v === String(i + 1))).toBe(true); });
   test('el secreto no queda en el entorno', async () => expect((await ejecutar(esPs ? '"[$env:OCR_SECRETO]"' : 'echo "[$OCR_SECRETO]"')).salida).toBe('[]'));
+  test('caracteres especiales en el comando', async () => { const c = `echo 'a;b\\c'`; expect(await ejecutar(c)).toMatchObject({ comando: c, salida: 'a;b\\c' }); });
+  test('repetir un comando conserva su texto', async () => { await ejecutar('echo uno'); expect(await ejecutar('echo uno')).toMatchObject({ comando: 'echo uno', salida: 'uno' }); });
+  if (!esPs) test('un comando privado se ve pero no va al historial', async () => { await ejecutar('HISTCONTROL=ignorespace'); expect(await ejecutar(' echo secreto')).toMatchObject({ comando: 'echo secreto', sinHistorial: true }); });
+  if (esPs) test('error de cmdlet tras un código nativo', async () => { await ejecutar('cmd /c exit 3'); expect((await ejecutar('Get-Item C:/no-existe')).codigo).toBe(1); });
   test('Ctrl+C interrumpe', async () => { setTimeout(() => s.escribir('\x03'), 1200); expect((await ejecutar(esPs ? 'Start-Sleep 30' : 'sleep 30')).codigo).toBe(130); });
 });

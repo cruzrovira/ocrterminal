@@ -15,6 +15,11 @@ const api: ApiOcr = {
     confirmar: enviar('terminal:confirmar'), cerrar: enviar('terminal:cerrar'), alRecibir: suscribir('terminal:datos'), alTerminar: suscribir('terminal:fin'),
   },
   historial: { guardar: pedir('historial:guardar'), buscar: pedir('historial:buscar') },
+  ia: {
+    proveedores: pedir('ia:proveedores'), guardarClave: pedir('ia:clave'), conectarCuenta: pedir('ia:cuenta'), desconectar: pedir('ia:desconectar'),
+    modelos: pedir('ia:modelos'), enviar: pedir('ia:enviar'), responderPermiso: enviar('ia:permiso'), cancelar: enviar('ia:cancelar'),
+    alEvento: suscribir('ia:evento'), conversaciones: pedir('ia:conversaciones'), abrir: pedir('ia:abrir'), borrar: pedir('ia:borrar'),
+  },
   ventana: enviar('ventana'), copiar: pedir('portapapeles:copiar'), pegar: pedir('portapapeles:pegar'),
 };
 contextBridge.exposeInMainWorld('ocr', api);

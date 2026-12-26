@@ -19,7 +19,7 @@ export function abrirBase(archivo: string) {
 export class Historial {
   constructor(private readonly db: DatabaseSync) {}
   guardar(b: Bloque) {
-    if (!b.comando.trim()) return;
+    if (!b.comando.trim() || b.sinHistorial) return;
     this.db.prepare('INSERT INTO historial (comando, cwd, codigo, inicio, ms) VALUES (?, ?, ?, ?, ?)').run(b.comando, b.cwd, b.codigo, b.inicio, b.ms);
   }
   /** Sin repetidos, del más reciente al más antiguo. */

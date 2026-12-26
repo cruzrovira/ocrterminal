@@ -4,7 +4,9 @@ import type { Bloque } from '@ocr/contracts';
 /** Bloque con su posición en el búfer de xterm. */
 export interface BloqueVivo extends Bloque { marcaInicio?: IMarker; marcaCuerpo?: IMarker; marcaFin?: IMarker; finX: number }
 
-const texto = (b64: string) => new TextDecoder().decode(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)));
+/** Los valores que empiezan por ':' van escapados (\xNN); el resto, en base64. */
+const texto = (v: string) => v.startsWith(':') ? v.slice(1).replace(/\\x([0-9a-f]{2})/g, (_, h: string) => String.fromCharCode(parseInt(h, 16))) : deBase64(v);
+const deBase64 = (b64: string) => new TextDecoder().decode(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)));
 
 /** Convierte las marcas de la integración de shell en bloques. */
 export class Bloques {
@@ -14,7 +16,9 @@ export class Bloques {
   enPrompt = false;
   private actual: BloqueVivo | null = null;
   private prompt: IMarker | undefined;
+  private finPrompt: { marca: IMarker | undefined; x: number } | undefined;
   private comando = '';
+  private ultimoNumero: string | undefined;
 
   constructor(
     private readonly term: Pick<Terminal, 'buffer' | 'parser' | 'registerMarker'>,
@@ -23,17 +27,26 @@ export class Bloques {
     private readonly maximo = 2000,
   ) {
     term.parser.registerOscHandler(6973, (datos) => {
-      const [secretoRecibido, tipo, valor = ''] = datos.split(';');
-      if (secretoRecibido === this.secreto) { this.marca(tipo!, valor); this.avisos.alCambiar?.(); }
+      const [secretoRecibido, tipo, valor = '', numero] = datos.split(';');
+      if (secretoRecibido === this.secreto) { this.marca(tipo!, valor, numero); this.avisos.alCambiar?.(); }
       return true;
     });
   }
 
-  private marca(tipo: string, valor: string) {
+  private marca(tipo: string, valor: string, numero?: string) {
     if (tipo === 'P') this.cwd = texto(valor);
     else if (tipo === 'A') { this.prompt?.dispose(); this.prompt = this.term.registerMarker(0); }
-    else if (tipo === 'B') this.enPrompt = true;
-    else if (tipo === 'E') this.comando = texto(valor);
+    else if (tipo === 'B') {
+      this.enPrompt = true;
+      this.finPrompt?.marca?.dispose();
+      this.finPrompt = { marca: this.term.registerMarker(0), x: this.term.buffer.normal.cursorX };
+    }
+    else if (tipo === 'N') this.ultimoNumero = valor;
+    else if (tipo === 'E') {
+      // Mismo número que el anterior: bash no guardó este comando y el texto es del previo.
+      this.comando = numero !== undefined && numero === this.ultimoNumero ? '' : texto(valor);
+      this.ultimoNumero = numero;
+    }
     else if (tipo === 'C') this.empezar();
     else if (tipo === 'D') this.terminar(Number(valor));
   }
@@ -41,7 +54,8 @@ export class Bloques {
   private empezar() {
     this.enPrompt = false;
     this.actual = {
-      id: crypto.randomUUID(), comando: this.comando, salida: '', codigo: null, cwd: this.cwd, inicio: Date.now(), ms: 0,
+      // La shell no informa de comandos que decide no guardar (HISTCONTROL en bash): se leen de la pantalla.
+      id: crypto.randomUUID(), comando: this.comando || this.leerComando(), sinHistorial: !this.comando, salida: '', codigo: null, cwd: this.cwd, inicio: Date.now(), ms: 0,
       truncado: false, finX: 0, marcaInicio: this.prompt, marcaCuerpo: this.term.registerMarker(0),
     };
     this.prompt = undefined; this.comando = '';
@@ -58,6 +72,18 @@ export class Bloques {
     b.truncado = !b.marcaCuerpo || b.marcaCuerpo.isDisposed;
     b.salida = this.leer(b);
     this.avisos.alTerminar?.(b);
+  }
+
+  private leerComando(): string {
+    const buf = this.term.buffer.normal, p = this.finPrompt;
+    if (!p?.marca || p.marca.isDisposed) return '';
+    let t = '';
+    for (let y = p.marca.line; y < buf.baseY + buf.cursorY; y++) {
+      const l = buf.getLine(y); if (!l) continue;
+      const sigue = buf.getLine(y + 1)?.isWrapped;
+      t += (y > p.marca.line && !l.isWrapped ? '\n' : '') + l.translateToString(!sigue, y === p.marca.line ? p.x : 0);
+    }
+    return t.trim();
   }
 
   private leer(b: BloqueVivo): string {

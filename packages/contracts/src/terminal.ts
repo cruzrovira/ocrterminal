@@ -13,6 +13,8 @@ export interface Bloque {
   ms: number;
   /** La salida superó el historial y solo se conserva el final. */
   truncado: boolean;
+  /** La shell pidió no guardarlo en el historial. */
+  sinHistorial: boolean;
 }
 
 export interface NuevaSesion { shellId?: string | null; cols: number; rows: number; cwd?: string }
