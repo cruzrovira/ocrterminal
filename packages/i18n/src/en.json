@@ -19,7 +19,178 @@
     "sinShell": "No supported shell was found"
   },
   "ia": {
-    "vuelve": "Done. You can close this page and go back to ocrterminal."
+    "vuelve": "Done. You can close this page and go back to ocrterminal.",
+    "accion": {
+      "panel": "Agent panel",
+      "adjuntarBloque": "Ask AI about the block"
+    },
+    "preguntar": "Ask AI",
+    "titulo": "Agent",
+    "nueva": "New",
+    "conversaciones": "Conversations",
+    "cerrar": "Close agent panel",
+    "mensajes": "Messages",
+    "tu": "You",
+    "agente": "Agent",
+    "mensaje": "Message to the agent",
+    "ayuda": "Ask for something · / for skills · Shift+Enter adds a line",
+    "enviar": "Send",
+    "detener": "Stop (Esc)",
+    "adjuntos": "Attached context",
+    "quitarAdjunto": "Remove {{titulo}}",
+    "adjunto": {
+      "contenido": "Command:\n{{comando}}\n\nExit code: {{codigo}}\n\nOutput:\n{{salida}}"
+    },
+    "skills": "Skills",
+    "proveedor": "Provider",
+    "modelo": "Model",
+    "filtrar": "Filter models",
+    "cargando": "Loading models…",
+    "sinModelos": "No models",
+    "chatgpt": {
+      "usando": "Using your ChatGPT plan",
+      "uso": "Manage usage"
+    },
+    "modo": {
+      "titulo": "Mode",
+      "normal": "Normal",
+      "plan": "Plan",
+      "ayudaPlan": "The agent only reads and ends with a plan"
+    },
+    "plan": {
+      "ejecutar": "Run this plan",
+      "mensaje": "Carry out the plan above."
+    },
+    "sinProveedor": "No AI provider is connected.",
+    "abrirAjustes": "Open AI settings",
+    "vacio": "Ask about your project or request a task. The agent works in the active pane’s folder.",
+    "sinConversaciones": "No saved conversations",
+    "sinTitulo": "Untitled",
+    "borrar": "Delete {{titulo}}",
+    "confirmarBorrado": "Confirm deleting {{titulo}}",
+    "confirmar": "Delete?",
+    "anuncio": {
+      "respondiendo": "The agent is responding",
+      "permiso": "The agent asks for permission: {{titulo}}",
+      "fin": "Response finished. {{texto}}"
+    },
+    "herramienta": {
+      "enCurso": "Running",
+      "permiso": "Waiting for permission",
+      "bien": "Succeeded",
+      "error": "Failed",
+      "denegado": "Denied",
+      "sinResultado": "No result",
+      "entrada": "Arguments",
+      "resultado": "Result"
+    },
+    "nota": {
+      "limite": "The response was cut off by the length limit.",
+      "rechazo": "The model refused the request.",
+      "pasos": "The agent reached the step limit.",
+      "cancelado": "Stopped."
+    },
+    "permiso": {
+      "titulo": "Permission requested",
+      "accion": {
+        "leer": "Allow reading?",
+        "editar": "Allow this change?",
+        "ejecutar": "Allow running this command?",
+        "mcp": "Allow this MCP tool?",
+        "previa": "Allow reading the file to prepare the change?"
+      },
+      "fuera": "The path is outside the working folder.",
+      "comando": "Command",
+      "diff": "Proposed changes",
+      "permitir": "Allow",
+      "sesion": "Allow in this conversation",
+      "denegar": "Deny"
+    },
+    "error": {
+      "autenticacion": "Could not sign in to the provider. Check the key or account.",
+      "saldo": "Out of credit or spending limit reached.",
+      "limite": "A usage limit was reached. Wait a moment and retry.",
+      "red": "Could not connect to the provider.",
+      "modelo": "The model is not available.",
+      "cancelado": "Operation cancelled.",
+      "otro": "Something went wrong.",
+      "detalle": "Details"
+    },
+    "markdown": {
+      "copiar": "Copy",
+      "copiado": "Copied",
+      "insertar": "Insert into terminal",
+      "imagen": "Image: {{alt}}"
+    },
+    "ajustes": {
+      "titulo": "AI",
+      "proveedores": "Providers",
+      "conectado": "Connected",
+      "sinConectar": "Not connected",
+      "clave": "API key",
+      "claveDe": "{{nombre}} API key",
+      "guardarClave": "Save key",
+      "comprobando": "Checking…",
+      "quitar": "Remove",
+      "continuarChatGPT": "Continue with ChatGPT",
+      "desconectar": "Disconnect",
+      "esperandoNavegador": "Finish signing in in your browser…",
+      "claude": "Your Claude subscription is used by running “claude” in a tab.",
+      "abrirClaude": "Open a tab with claude",
+      "compatibles": "OpenAI-compatible endpoints",
+      "anadirEndpoint": "Add endpoint",
+      "anadir": "Add",
+      "quitarEndpoint": "Remove {{nombre}}",
+      "campo": {
+        "id": "Identifier",
+        "nombre": "Name",
+        "url": "URL",
+        "clave": "Key (optional)"
+      },
+      "invalido": {
+        "id": "The identifier allows letters, numbers and dashes, and must be unique.",
+        "url": "The URL must start with http:// or https://."
+      },
+      "permisos": "Agent permissions",
+      "accion": {
+        "leer": "Read files",
+        "editar": "Edit files",
+        "ejecutar": "Run commands",
+        "mcp": "MCP tools"
+      },
+      "nivel": {
+        "preguntar": "Ask",
+        "siempre": "Always",
+        "nunca": "Never"
+      },
+      "prohibidos": "Forbidden commands",
+      "prohibidosAyuda": "One per line. The agent never runs a command containing any of them."
+    },
+    "mcp": {
+      "titulo": "MCP servers",
+      "aviso": "A program-based MCP server runs code on your computer. Only add ones you trust.",
+      "activo": "Enabled",
+      "probar": "Test",
+      "probando": "Testing…",
+      "herramientas": "Tools: {{lista}}",
+      "sinHerramientas": "It offers no tools",
+      "anadir": "Add MCP server",
+      "programa": "Program",
+      "guardar": "Save server",
+      "variable": "Add secret variable",
+      "cabecera": "Add secret header",
+      "secretoNombre": "Secret {{n}} name",
+      "secretoValor": "Secret {{n}} value",
+      "valor": "Value",
+      "campo": {
+        "id": "Identifier",
+        "nombre": "Name",
+        "tipo": "Type",
+        "comando": "Program",
+        "args": "Arguments (one per line)",
+        "url": "URL"
+      }
+    }
   },
   "ajustes": {
     "titulo": "Settings",

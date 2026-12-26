@@ -1,5 +1,6 @@
 /** Registro único de acciones de la interfaz: de aquí salen los atajos y, más adelante, la paleta de comandos. */
 import { controladorActivo } from './controlador.ts';
+import { abrirPanelIa, cerrarPanelIa, usarIa } from './ia.ts';
 import { abrirPestana, actualizarPanel, cerrarPanel, cerrarPestana, dividirPanel, infoActiva, pestanaActual, rotarPanel, rotarPestana, usarEspacio } from './espacio.ts';
 
 export interface Accion {
@@ -16,6 +17,12 @@ const enPrompt = () => infoActiva().enPrompt && !infoActiva().alterna;
 const enTerminal = () => !!document.activeElement?.closest('.panel-terminal') && !document.activeElement.closest('.flotante');
 const haySeleccion = () => infoActiva().seleccionado !== null;
 const panelActivo = () => pestanaActual().activo;
+/** Cierra solo si ya se está en el panel; si no, lo abre y lleva allí el teclado. */
+const alternarPanelIa = () => {
+  if (!usarIa.getState().abierto || !document.activeElement?.closest('.agente')) return abrirPanelIa();
+  cerrarPanelIa();
+  requestAnimationFrame(() => controladorActivo()?.enfocar());
+};
 
 export const ACCIONES: readonly Accion[] = [
   { id: 'pestana.nueva', titulo: 'accion.pestanaNueva', atajo: 'Ctrl+Shift+T', ejecutar: () => abrirPestana() },
@@ -37,6 +44,8 @@ export const ACCIONES: readonly Accion[] = [
   { id: 'bloque.copiarComando', titulo: 'bloque.copiarComando', disponible: haySeleccion, ejecutar: () => controladorActivo()?.accionBloque('comando') },
   { id: 'bloque.copiarSalida', titulo: 'bloque.copiar', disponible: haySeleccion, ejecutar: () => controladorActivo()?.accionBloque('salida') },
   { id: 'bloque.repetir', titulo: 'bloque.repetir', disponible: () => haySeleccion() && enPrompt(), ejecutar: () => controladorActivo()?.accionBloque('repetir') },
+  { id: 'ia.panel', titulo: 'ia.accion.panel', atajo: 'Ctrl+Shift+A', ejecutar: alternarPanelIa },
+  { id: 'ia.adjuntarBloque', titulo: 'ia.accion.adjuntarBloque', disponible: haySeleccion, ejecutar: () => controladorActivo()?.accionBloque('adjuntar') },
 ];
 
 const combinacion = (e: KeyboardEvent) => [e.ctrlKey && 'Ctrl', e.altKey && 'Alt', e.shiftKey && 'Shift', e.key.length === 1 ? e.key.toUpperCase() : e.key].filter(Boolean).join('+');

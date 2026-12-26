@@ -34,7 +34,7 @@ function BloqueMarco({ panel, b, arriba, alto, elegido, conAcciones, enPrompt }:
         // Si el bloque empieza por encima de la vista, las acciones se quedan a la vista.
         <div className="acciones-bloque" style={{ top: Math.max(0, -arriba) + 1 }} title={b.truncado ? t('bloque.truncado') : estado}>
           <span>{(b.ms / 1000).toFixed(1)} s</span>
-          {conAcciones && <>{boton('comando', t('bloque.copiarComando'))}{boton('salida', t('bloque.copiar'))}{boton('repetir', t('bloque.repetir'))}</>}
+          {conAcciones && <>{boton('comando', t('bloque.copiarComando'))}{boton('salida', t('bloque.copiar'))}{boton('repetir', t('bloque.repetir'))}<button onClick={() => controladores.get(panel)?.accionBloque('adjuntar', b)}>{t('ia.preguntar')}</button></>}
         </div>
       )}
     </article>

@@ -6,6 +6,7 @@ import { WebLinksAddon } from '@xterm/addon-web-links';
 import { Terminal as Xterm } from '@xterm/xterm';
 import { EditorComandos } from '../componentes/editor.ts';
 import { usarAjustes } from './ajustes.ts';
+import { adjuntarBloque } from './ia.ts';
 import { actualizarPanel, olvidarPanel, pestanaActual, usarEspacio, type Marco, type Origen } from './espacio.ts';
 import { temaDe } from './temas.ts';
 
@@ -72,7 +73,7 @@ export class Controlador {
     void window.ocr.terminal.crear({ ...origen, cols: term.cols, rows: term.rows }).then((s) => {
       if (!this.vivo) { window.ocr.terminal.cerrar(s.id); return; }
       this.sesion = s.id; this.tipo = s.shell.tipo;
-      actualizarPanel(panel, { shell: s.shell.nombre, tipo: s.shell.tipo });
+      actualizarPanel(panel, { shell: s.shell.nombre, shellId: s.shell.id, tipo: s.shell.tipo });
       this.editor.usarShell(s.shell.tipo);
       this.bloques = new Bloques(term, s.secreto, { alCambiar: () => this.alCambiar(), alTerminar: (b) => void window.ocr.historial.guardar(aBloque(b)) });
       for (const [i, d] of antes.splice(0)) if (i === this.sesion) recibir(d);
@@ -175,9 +176,10 @@ export class Controlador {
     if (ini < vista || fin > vista + this.term.rows) this.term.scrollToLine(ini);
   }
 
-  accionBloque(accion: 'comando' | 'salida' | 'repetir', b = this.seleccionado) {
+  accionBloque(accion: 'comando' | 'salida' | 'repetir' | 'adjuntar', b = this.seleccionado) {
     if (!b) return;
-    if (accion !== 'repetir') void window.ocr.copiar(accion === 'comando' ? b.comando : b.salida);
+    if (accion === 'adjuntar') adjuntarBloque(b);
+    else if (accion !== 'repetir') void window.ocr.copiar(accion === 'comando' ? b.comando : b.salida);
     else if (this.enPrompt) { this.ejecutar(b.comando); this.enfocar(); }
   }
 

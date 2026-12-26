@@ -19,7 +19,178 @@
     "sinShell": "No se encontró ninguna shell compatible"
   },
   "ia": {
-    "vuelve": "Listo. Ya puedes cerrar esta página y volver a ocrterminal."
+    "vuelve": "Listo. Ya puedes cerrar esta página y volver a ocrterminal.",
+    "accion": {
+      "panel": "Panel del agente",
+      "adjuntarBloque": "Preguntar a la IA sobre el bloque"
+    },
+    "preguntar": "Preguntar a la IA",
+    "titulo": "Agente",
+    "nueva": "Nueva",
+    "conversaciones": "Conversaciones",
+    "cerrar": "Cerrar panel del agente",
+    "mensajes": "Mensajes",
+    "tu": "Tú",
+    "agente": "Agente",
+    "mensaje": "Mensaje para el agente",
+    "ayuda": "Pregunta o pide algo · / para skills · Mayús+Intro añade una línea",
+    "enviar": "Enviar",
+    "detener": "Detener (Esc)",
+    "adjuntos": "Contexto adjunto",
+    "quitarAdjunto": "Quitar {{titulo}}",
+    "adjunto": {
+      "contenido": "Comando:\n{{comando}}\n\nCódigo de salida: {{codigo}}\n\nSalida:\n{{salida}}"
+    },
+    "skills": "Skills",
+    "proveedor": "Proveedor",
+    "modelo": "Modelo",
+    "filtrar": "Filtrar modelos",
+    "cargando": "Cargando modelos…",
+    "sinModelos": "Sin modelos",
+    "chatgpt": {
+      "usando": "Usando tu plan de ChatGPT",
+      "uso": "Gestionar uso"
+    },
+    "modo": {
+      "titulo": "Modo",
+      "normal": "Normal",
+      "plan": "Plan",
+      "ayudaPlan": "El agente solo lee y termina con un plan"
+    },
+    "plan": {
+      "ejecutar": "Ejecutar este plan",
+      "mensaje": "Ejecuta el plan anterior."
+    },
+    "sinProveedor": "No hay ningún proveedor de IA conectado.",
+    "abrirAjustes": "Abrir ajustes de IA",
+    "vacio": "Pregunta sobre tu proyecto o pide una tarea. El agente trabaja en la carpeta del panel activo.",
+    "sinConversaciones": "No hay conversaciones guardadas",
+    "sinTitulo": "Sin título",
+    "borrar": "Borrar {{titulo}}",
+    "confirmarBorrado": "Confirmar borrado de {{titulo}}",
+    "confirmar": "¿Borrar?",
+    "anuncio": {
+      "respondiendo": "El agente está respondiendo",
+      "permiso": "El agente pide permiso: {{titulo}}",
+      "fin": "Respuesta terminada. {{texto}}"
+    },
+    "herramienta": {
+      "enCurso": "En curso",
+      "permiso": "Esperando permiso",
+      "bien": "Correcto",
+      "error": "Con error",
+      "denegado": "Denegado",
+      "sinResultado": "Sin resultado",
+      "entrada": "Argumentos",
+      "resultado": "Resultado"
+    },
+    "nota": {
+      "limite": "La respuesta se cortó por el límite de longitud.",
+      "rechazo": "El modelo rechazó la petición.",
+      "pasos": "El agente alcanzó el máximo de pasos.",
+      "cancelado": "Detenido."
+    },
+    "permiso": {
+      "titulo": "Permiso solicitado",
+      "accion": {
+        "leer": "¿Permitir leer?",
+        "editar": "¿Permitir este cambio?",
+        "ejecutar": "¿Permitir ejecutar este comando?",
+        "mcp": "¿Permitir esta herramienta MCP?",
+        "previa": "¿Permitir leer el archivo para preparar el cambio?"
+      },
+      "fuera": "La ruta está fuera de la carpeta de trabajo.",
+      "comando": "Comando",
+      "diff": "Cambios propuestos",
+      "permitir": "Permitir",
+      "sesion": "Permitir en esta conversación",
+      "denegar": "Denegar"
+    },
+    "error": {
+      "autenticacion": "No se pudo iniciar sesión con el proveedor. Revisa la clave o la cuenta.",
+      "saldo": "Sin saldo o límite de gasto alcanzado.",
+      "limite": "Se alcanzó un límite de uso. Espera un poco y reintenta.",
+      "red": "No se pudo conectar con el proveedor.",
+      "modelo": "El modelo no está disponible.",
+      "cancelado": "Operación cancelada.",
+      "otro": "Algo ha fallado.",
+      "detalle": "Detalle"
+    },
+    "markdown": {
+      "copiar": "Copiar",
+      "copiado": "Copiado",
+      "insertar": "Insertar en la terminal",
+      "imagen": "Imagen: {{alt}}"
+    },
+    "ajustes": {
+      "titulo": "IA",
+      "proveedores": "Proveedores",
+      "conectado": "Conectado",
+      "sinConectar": "Sin conectar",
+      "clave": "Clave de API",
+      "claveDe": "Clave de API de {{nombre}}",
+      "guardarClave": "Guardar clave",
+      "comprobando": "Comprobando…",
+      "quitar": "Quitar",
+      "continuarChatGPT": "Continuar con ChatGPT",
+      "desconectar": "Desconectar",
+      "esperandoNavegador": "Termina de iniciar sesión en el navegador…",
+      "claude": "La suscripción de Claude se usa ejecutando «claude» en una pestaña.",
+      "abrirClaude": "Abrir pestaña con claude",
+      "compatibles": "Endpoints compatibles con OpenAI",
+      "anadirEndpoint": "Añadir endpoint",
+      "anadir": "Añadir",
+      "quitarEndpoint": "Quitar {{nombre}}",
+      "campo": {
+        "id": "Identificador",
+        "nombre": "Nombre",
+        "url": "URL",
+        "clave": "Clave (opcional)"
+      },
+      "invalido": {
+        "id": "El identificador admite letras, números, guiones y no puede repetirse.",
+        "url": "La URL debe empezar por http:// o https://."
+      },
+      "permisos": "Permisos del agente",
+      "accion": {
+        "leer": "Leer archivos",
+        "editar": "Editar archivos",
+        "ejecutar": "Ejecutar comandos",
+        "mcp": "Herramientas MCP"
+      },
+      "nivel": {
+        "preguntar": "Preguntar",
+        "siempre": "Siempre",
+        "nunca": "Nunca"
+      },
+      "prohibidos": "Comandos prohibidos",
+      "prohibidosAyuda": "Uno por línea. El agente nunca ejecuta un comando que contenga alguno."
+    },
+    "mcp": {
+      "titulo": "Servidores MCP",
+      "aviso": "Un servidor MCP por programa ejecuta código en tu equipo. Añade solo los que conozcas.",
+      "activo": "Activo",
+      "probar": "Probar",
+      "probando": "Probando…",
+      "herramientas": "Herramientas: {{lista}}",
+      "sinHerramientas": "No ofrece herramientas",
+      "anadir": "Añadir servidor MCP",
+      "programa": "Programa",
+      "guardar": "Guardar servidor",
+      "variable": "Añadir variable secreta",
+      "cabecera": "Añadir cabecera secreta",
+      "secretoNombre": "Nombre del secreto {{n}}",
+      "secretoValor": "Valor del secreto {{n}}",
+      "valor": "Valor",
+      "campo": {
+        "id": "Identificador",
+        "nombre": "Nombre",
+        "tipo": "Tipo",
+        "comando": "Programa",
+        "args": "Argumentos (uno por línea)",
+        "url": "URL"
+      }
+    }
   },
   "ajustes": {
     "titulo": "Ajustes",

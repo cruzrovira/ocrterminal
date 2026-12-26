@@ -8,12 +8,12 @@ export interface Pestana { id: number; arbol: Nodo; activo: number }
 export interface Origen { shellId?: string | null; cwd?: string }
 export interface Marco { b: BloqueVivo; arriba: number; alto: number }
 export interface InfoPanel {
-  shell: string; tipo: TipoShell | null; cwd: string | null; comando: string | null;
+  shell: string; shellId: string | null; tipo: TipoShell | null; cwd: string | null; comando: string | null;
   enPrompt: boolean; alterna: boolean; fin: number | 'sinShell' | null;
   marcos: Marco[]; seleccionado: string | null; resaltado: string | null;
   buscando: boolean; historial: boolean;
 }
-export const INFO_INICIAL: InfoPanel = { shell: '', tipo: null, cwd: null, comando: null, enPrompt: false, alterna: false, fin: null, marcos: [], seleccionado: null, resaltado: null, buscando: false, historial: false };
+export const INFO_INICIAL: InfoPanel = { shell: '', shellId: null, tipo: null, cwd: null, comando: null, enPrompt: false, alterna: false, fin: null, marcos: [], seleccionado: null, resaltado: null, buscando: false, historial: false };
 
 interface Espacio {
   pestanas: Pestana[];

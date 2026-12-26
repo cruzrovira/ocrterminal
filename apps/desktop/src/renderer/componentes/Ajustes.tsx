@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { usarAjustes } from '../estado/ajustes.ts';
 import { usarEspacio } from '../estado/espacio.ts';
 import { TEMAS } from '../estado/temas.ts';
+import { AjustesIa } from './ia/AjustesIa.tsx';
 
 /** Nombres propios de fuentes: no se traducen. */
 const FUENTES = ['Cascadia Mono', 'Cascadia Code', 'Consolas', 'Courier New', 'Lucida Console'].map((n) => ({ nombre: n, valor: n === 'Cascadia Mono' ? 'Cascadia Mono, Consolas, monospace' : `"${n}", monospace` }));
@@ -54,6 +55,7 @@ export function Ajustes() {
       <label>{t('ajustes.desenfoque')}
         <input type="checkbox" checked={a.desenfoque} onChange={(e) => void guardar({ desenfoque: e.target.checked })} />
       </label>
+      <AjustesIa />
     </aside>
   );
 }
