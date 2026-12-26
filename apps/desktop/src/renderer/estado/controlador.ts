@@ -47,6 +47,8 @@ export class Controlador {
       enviar: (t) => this.ejecutar(t),
       interrumpir: () => this.escribir('\x03'),
       salir: () => term.focus(),
+      completar: (linea) => window.ocr.completar(linea, usarEspacio.getState().paneles[panel]?.cwd ?? null),
+      sugerir: (texto) => window.ocr.historial.buscar(texto, 500).then((h) => h.find((x) => x.comando.length > texto.length && x.comando.startsWith(texto) && !x.comando.includes('\n'))?.comando ?? null),
       anteriores: () => window.ocr.historial.buscar('', 500).then((h) => h.map((e) => e.comando)),
     });
 
@@ -164,6 +166,8 @@ export class Controlador {
     const id = usarEspacio.getState().paneles[this.panel]?.seleccionado;
     return this.bloques?.lista.find((b) => b.id === id);
   }
+
+  comandoSeleccionado() { return this.seleccionado?.comando; }
 
   /** -1 sube al bloque anterior; 1 baja. Más allá del último, se quita la selección. */
   recorrerBloques(paso: -1 | 1) {
