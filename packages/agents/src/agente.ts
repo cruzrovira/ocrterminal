@@ -45,7 +45,8 @@ async function autorizar(o: OpcionesAgente, concedidos: Set<string>, id: string,
   const accion: Accion = p.accion;
   const nivel = o.permisos[accion];
   if (nivel === 'nunca') throw new Error(`El usuario no permite la acción «${accion}».`);
-  const clave = p.comando === undefined ? accion : `${accion}:${p.comando}`;
+  // Los comandos y las herramientas MCP se conceden de uno en uno; leer y editar, como acción.
+  const clave = accion === 'mcp' ? `${accion}:${p.titulo}` : p.comando === undefined ? accion : `${accion}:${p.comando}`;
   if (!p.obligatorio && (nivel === 'siempre' || concedidos.has(clave))) return;
   const { titulo, comando, diff, ruta } = p;
   const solicitud: SolicitudPermiso = { id, accion, titulo, comando, diff, ruta };

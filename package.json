@@ -14,7 +14,8 @@
     "tipos": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "pnpm build && playwright test",
-    "verificar": "node scripts/verificar.mjs"
+    "verificar": "node scripts/verificar.mjs",
+    "empaquetar": "pnpm build && pnpm --filter @ocr/desktop exec electron-builder --win"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",

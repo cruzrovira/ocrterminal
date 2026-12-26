@@ -5,8 +5,11 @@ files:
   - out/**
   - package.json
   - '!**/node_modules/node-pty/{deps,src,scripts,third_party}/**'
-  - '!**/node_modules/node-pty/prebuilds/darwin-*/**'
-  - '!**/*.pdb'
+  # Solo los binarios de la arquitectura de destino.
+  - '!**/node_modules/node-pty/prebuilds/**'
+  - '**/node_modules/node-pty/prebuilds/win32-${arch}/**'
+  - '!**/*.{pdb,map}'
+  - '!**/node_modules/node-pty/**/*.test.js'
 asarUnpack: ['**/node_modules/node-pty/**']
 npmRebuild: false
 electronVersion: 45.8.2

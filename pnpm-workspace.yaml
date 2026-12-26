@@ -7,3 +7,4 @@ allowBuilds:
   electron: false
   esbuild: false
   node-pty: false
+  electron-winstaller: false
