@@ -1,5 +1,6 @@
 import type { Ajustes } from './ajustes.ts';
 import type { Conversacion, Envio, EstadoProveedor, EventoAgente, Modelo, ProveedorId, RespuestaPermiso, ResumenConversacion } from './ia.ts';
+import type { Completado, DatosWorkflow, Notebook, ResumenNotebook, Workflow } from './productividad.ts';
 import type { Bloque, EntradaHistorial, NuevaSesion, Sesion, Shell } from './terminal.ts';
 
 export type Quitar = () => void;
@@ -42,6 +43,20 @@ export interface ApiOcr {
     alEvento(f: (conversacionId: string, e: EventoAgente) => void): Quitar;
     conversaciones(): Promise<ResumenConversacion[]>;
     abrir(id: string): Promise<Conversacion | null>;
+    borrar(id: string): Promise<void>;
+  };
+  completar(linea: string, cwd: string | null): Promise<Completado>;
+  workflows: {
+    /** Los personales y los de `.ocr/workflows` de la carpeta actual. */
+    listar(cwd: string | null): Promise<Workflow[]>;
+    /** Sin id crea uno nuevo; devuelve el id. */
+    guardar(w: DatosWorkflow, id?: string): Promise<string>;
+    borrar(id: string): Promise<void>;
+  };
+  notebooks: {
+    listar(): Promise<ResumenNotebook[]>;
+    abrir(id: string): Promise<Notebook | null>;
+    guardar(contenido: string, id?: string): Promise<string>;
     borrar(id: string): Promise<void>;
   };
   ventana(accion: AccionVentana): void;

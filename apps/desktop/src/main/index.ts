@@ -1,9 +1,11 @@
 import { app, BrowserWindow, clipboard, ipcMain, safeStorage, shell, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron';
 import path from 'node:path';
-import { ErrorIa, errorATexto, type Ajustes, type Bloque, type Envio, type NuevaSesion, type ProveedorId, type RespuestaPermiso } from '@ocr/contracts';
+import { ErrorIa, errorATexto, type Ajustes, type Bloque, type DatosWorkflow, type Envio, type NuevaSesion, type ProveedorId, type RespuestaPermiso } from '@ocr/contracts';
 import { crearTraductor } from '@ocr/i18n';
 import { prepararIntegracion } from '@ocr/terminal/nodo';
 import { AlmacenAjustes } from './ajustes.ts';
+import { Biblioteca } from './biblioteca.ts';
+import { completar } from './completar.ts';
 import { CuentaChatGPT } from './ia/chatgpt.ts';
 import { Conversaciones } from './ia/conversaciones.ts';
 import { Credenciales } from './ia/credenciales.ts';
@@ -74,6 +76,15 @@ void app.whenReady().then(() => {
   responderIa('borrar', (id: string) => ia.borrar(id));
   escuchar('ia:permiso', (id: string, s: string, r: RespuestaPermiso) => ia.responderPermiso(id, s, r));
   escuchar('ia:cancelar', (id: string) => ia.cancelar(id));
+  const biblioteca = new Biblioteca(datos);
+  responder('completar', (linea: string, cwd: string | null) => completar(linea, cwd));
+  responder('workflows:listar', (cwd: string | null) => biblioteca.workflows(cwd));
+  responder('workflows:guardar', (w: DatosWorkflow, id?: string) => biblioteca.guardarWorkflow(w, id));
+  responder('workflows:borrar', (id: string) => biblioteca.borrarWorkflow(id));
+  responder('notebooks:listar', () => biblioteca.notebooks());
+  responder('notebooks:abrir', (id: string) => biblioteca.abrirNotebook(id));
+  responder('notebooks:guardar', (c: string, id?: string) => biblioteca.guardarNotebook(c, id));
+  responder('notebooks:borrar', (id: string) => biblioteca.borrarNotebook(id));
   responder('historial:guardar', (b: Bloque) => historial.guardar(b));
   responder('historial:buscar', (t: string, l?: number) => historial.buscar(t, l));
   responder('portapapeles:copiar', (t: string) => clipboard.writeText(t));

@@ -1,0 +1,31 @@
+appId: ocrterminal
+productName: ocrterminal
+directories: { output: ../../dist, buildResources: recursos }
+files:
+  - out/**
+  - package.json
+  - '!**/node_modules/node-pty/{deps,src,scripts,third_party}/**'
+  - '!**/node_modules/node-pty/prebuilds/darwin-*/**'
+  - '!**/*.pdb'
+asarUnpack: ['**/node_modules/node-pty/**']
+npmRebuild: false
+electronVersion: 45.8.2
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  enableCookieEncryption: true
+win:
+  icon: recursos/icono.png
+  target: [{ target: nsis, arch: [arm64, x64] }]
+  artifactName: ocrterminal-${version}-${arch}.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  buildUniversalInstaller: false
+  # Español e inglés; el instalador usa el idioma de Windows.
+  installerLanguages: [es_ES, en_US]
+  deleteAppDataOnUninstall: false
