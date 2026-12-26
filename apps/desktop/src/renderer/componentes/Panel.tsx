@@ -1,3 +1,4 @@
+import type { Sugerencia } from '@ocr/contracts';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Controlador, controladores } from '../estado/controlador.ts';
@@ -7,6 +8,7 @@ import { Bloques } from './Bloques.tsx';
 import { Busqueda } from './Busqueda.tsx';
 import { Historial } from './Historial.tsx';
 
+const TIPOS: Sugerencia['tipo'][] = ['comando', 'subcomando', 'archivo', 'carpeta', 'rama', 'script', 'opcion'];
 const pc = (n: number) => `${n * 100}%`;
 
 export function Panel({ id, caja, activo, varios }: { id: number; caja: Caja; activo: boolean; varios: boolean }) {
@@ -19,7 +21,7 @@ export function Panel({ id, caja, activo, varios }: { id: number; caja: Caja; ac
     const c = new Controlador(id, usarEspacio.getState().origenes[id] ?? {}, { zona: zona.current!, lienzo: lienzo.current!, editor: editor.current! });
     return () => c.destruir();
   }, [id]);
-  useEffect(() => { control()?.editor.rotular(t('editor.etiqueta'), t('editor.ayuda')); }, [id, i18n.language]);
+  useEffect(() => { control()?.editor.rotular(t('editor.etiqueta'), t('editor.ayuda'), t('completar.lista'), Object.fromEntries(TIPOS.map((x) => [x, t(`completar.tipo.${x}`)])) as Record<Sugerencia['tipo'], string>); }, [id, i18n.language]);
   // Al cambiar de pestaña o de panel, el teclado sigue al que queda activo.
   useEffect(() => { if (activo && !zona.current!.parentElement!.contains(document.activeElement)) control()?.enfocar(); }, [activo]);
 

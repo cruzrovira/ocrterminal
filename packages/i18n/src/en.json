@@ -84,5 +84,83 @@
     "pegar": "Paste",
     "bloqueAnterior": "Previous block",
     "bloqueSiguiente": "Next block"
+  },
+  "paleta": {
+    "titulo": "Command palette",
+    "buscar": "Search actions, tabs, workflows, notebooks and history",
+    "resultados": "Results",
+    "vacio": "No matches",
+    "ayuda": "> actions · w: workflows · n: notebooks · h: history",
+    "cerrarPanel": "Close side panel",
+    "pendiente": "A program is running: the text will go to the editor when the prompt returns.",
+    "copiar": "Copy",
+    "descartar": "Discard",
+    "tipo": {
+      "accion": "Action",
+      "pestana": "Tab",
+      "workflow": "Workflow",
+      "notebook": "Notebook",
+      "historial": "History"
+    }
+  },
+  "completar": {
+    "lista": "Suggestions",
+    "tipo": {
+      "comando": "command",
+      "subcomando": "subcommand",
+      "archivo": "file",
+      "carpeta": "folder",
+      "rama": "branch",
+      "script": "script",
+      "opcion": "option"
+    }
+  },
+  "workflow": {
+    "titulo": "Workflows",
+    "abrir": "Open workflows",
+    "guardarComo": "Save as workflow",
+    "filtrar": "Filter workflows",
+    "nuevo": "New workflow",
+    "editarTitulo": "Edit workflow",
+    "personal": "Personal",
+    "proyecto": "Project",
+    "vacio": "No workflows yet",
+    "sinCoincidencias": "No workflow matches",
+    "editar": "Edit",
+    "editarDe": "Edit {{nombre}}",
+    "borrar": "Delete",
+    "borrarDe": "Delete {{nombre}}",
+    "preguntaBorrar": "Delete “{{nombre}}”?",
+    "confirmarBorrar": "Yes, delete",
+    "cancelar": "Cancel",
+    "insertar": "Insert",
+    "volver": "Back",
+    "vistaPrevia": "Preview",
+    "avisoProyecto": "It comes from the repository and is read-only. Review the command before running it.",
+    "nombre": "Name",
+    "descripcion": "Description",
+    "descripcionDe": "Description of {{nombre}}",
+    "comando": "Command",
+    "ayudaParametros": "Write parameters as {{ejemplo}}.",
+    "predeterminado": "Default value",
+    "predeterminadoDe": "Default value of {{nombre}}",
+    "etiquetas": "Tags (comma separated)",
+    "guardar": "Save",
+    "errorGuardar": "Could not save: a name and a command are required."
+  },
+  "notebook": {
+    "titulo": "Notebooks",
+    "abrir": "Open notebooks",
+    "nuevo": "New notebook",
+    "tituloNuevo": "New notebook",
+    "sinTitulo": "Untitled",
+    "vacio": "No notebooks yet",
+    "lista": "All",
+    "ver": "View",
+    "editar": "Edit",
+    "texto": "Notebook text in Markdown",
+    "insertar": "Insert into terminal",
+    "borrarDe": "Delete {{nombre}}",
+    "errorGuardar": "Could not save. The text is still here; edit it to try again."
   }
 }

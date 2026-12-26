@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { controladores } from '../estado/controlador.ts';
 import { INFO_INICIAL, usarEspacio, type Marco } from '../estado/espacio.ts';
+import { guardarComoWorkflow } from '../estado/productividad.ts';
 
 export function Bloques({ panel }: { panel: number }) {
   const { marcos, seleccionado, resaltado, enPrompt } = usarEspacio((e) => e.paneles[panel] ?? INFO_INICIAL);
@@ -34,7 +35,7 @@ function BloqueMarco({ panel, b, arriba, alto, elegido, conAcciones, enPrompt }:
         // Si el bloque empieza por encima de la vista, las acciones se quedan a la vista.
         <div className="acciones-bloque" style={{ top: Math.max(0, -arriba) + 1 }} title={b.truncado ? t('bloque.truncado') : estado}>
           <span>{(b.ms / 1000).toFixed(1)} s</span>
-          {conAcciones && <>{boton('comando', t('bloque.copiarComando'))}{boton('salida', t('bloque.copiar'))}{boton('repetir', t('bloque.repetir'))}</>}
+          {conAcciones && <>{boton('comando', t('bloque.copiarComando'))}{boton('salida', t('bloque.copiar'))}{boton('repetir', t('bloque.repetir'))}<button onClick={() => guardarComoWorkflow(b.comando)}>{t('workflow.guardarComo')}</button></>}
         </div>
       )}
     </article>

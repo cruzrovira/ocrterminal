@@ -1,3 +1,5 @@
+import type { Sugerencia } from '@ocr/contracts';
+import { extras, type OpcionesExtras } from './productividad/editorExtras.ts';
 import { defaultKeymap, history, historyKeymap, insertNewline } from '@codemirror/commands';
 import { HighlightStyle, StreamLanguage, syntaxHighlighting } from '@codemirror/language';
 import { powerShell } from '@codemirror/legacy-modes/mode/powershell';
@@ -18,7 +20,7 @@ const lenguaje = (tipo: TipoShell) => StreamLanguage.define(tipo === 'pwsh' || t
 /** Marca los cambios que vienen del historial para no reiniciar el recorrido. */
 const delHistorial = Annotation.define<boolean>();
 
-export interface OpcionesEditor { enviar(texto: string): void; interrumpir(): void; salir(): void; anteriores(): Promise<string[]> }
+export interface OpcionesEditor extends Pick<OpcionesExtras, 'completar' | 'sugerir'> { enviar(texto: string): void; interrumpir(): void; salir(): void; anteriores(): Promise<string[]> }
 
 export class EditorComandos {
   private readonly vista: EditorView;
@@ -27,6 +29,7 @@ export class EditorComandos {
   private lista: string[] | null = null;
   private indice = -1;
   private borrador = '';
+  private nombresTipo: Partial<Record<Sugerencia['tipo'], string>> = {};
   private cola: Promise<void> = Promise.resolve();
 
   constructor(caja: HTMLElement, private readonly o: OpcionesEditor) {
@@ -41,6 +44,7 @@ export class EditorComandos {
             { key: 'Ctrl-c', run: (v) => { if (!v.state.selection.main.empty) return false; this.poner(''); o.interrumpir(); return true; } },
             { key: 'Escape', run: () => { o.salir(); return true; } },
           ])),
+          extras({ completar: o.completar, sugerir: o.sugerir, nombreTipo: (t) => this.nombresTipo[t] ?? t, esRecorrido: (t) => !!t.annotation(delHistorial) }),
           history(), keymap.of([...defaultKeymap, ...historyKeymap]), EditorView.lineWrapping,
           this.idioma.of([]), this.textos.of([]), syntaxHighlighting(resaltado),
           EditorView.updateListener.of((u) => { if (u.docChanged && !u.transactions.some((t) => t.annotation(delHistorial))) { this.lista = null; this.indice = -1; } }),
@@ -74,8 +78,9 @@ export class EditorComandos {
   enfocar() { this.vista.focus(); }
   get enfocado() { return this.vista.hasFocus || this.vista.dom.contains(document.activeElement); }
   usarShell(tipo: TipoShell) { this.vista.dispatch({ effects: this.idioma.reconfigure(lenguaje(tipo)) }); }
-  rotular(etiqueta: string, ayuda: string) {
-    this.vista.dispatch({ effects: this.textos.reconfigure([EditorView.contentAttributes.of({ 'aria-label': etiqueta }), placeholder(ayuda)]) });
+  rotular(etiqueta: string, ayuda: string, lista: string, tipos: Record<Sugerencia['tipo'], string>) {
+    this.nombresTipo = tipos;
+    this.vista.dispatch({ effects: this.textos.reconfigure([EditorView.contentAttributes.of({ 'aria-label': etiqueta }), EditorState.phrases.of({ Completions: lista }), placeholder(ayuda)]) });
   }
   destruir() { this.vista.destroy(); }
 }

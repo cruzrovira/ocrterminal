@@ -1,6 +1,7 @@
 /** Registro único de acciones de la interfaz: de aquí salen los atajos y, más adelante, la paleta de comandos. */
 import { controladorActivo } from './controlador.ts';
 import { abrirPestana, actualizarPanel, cerrarPanel, cerrarPestana, dividirPanel, infoActiva, pestanaActual, rotarPanel, rotarPestana, usarEspacio } from './espacio.ts';
+import { abrirNotebooks, abrirWorkflows, guardarComoWorkflow, usarProductividad } from './productividad.ts';
 
 export interface Accion {
   id: string;
@@ -16,8 +17,14 @@ const enPrompt = () => infoActiva().enPrompt && !infoActiva().alterna;
 const enTerminal = () => !!document.activeElement?.closest('.panel-terminal') && !document.activeElement.closest('.flotante');
 const haySeleccion = () => infoActiva().seleccionado !== null;
 const panelActivo = () => pestanaActual().activo;
+/** Lo que se guardaría como workflow: el bloque seleccionado o lo escrito en el editor. */
+const comandoActual = () => controladorActivo()?.comandoSeleccionado() ?? (controladorActivo()?.editor.texto().trim() || undefined);
 
 export const ACCIONES: readonly Accion[] = [
+  { id: 'paleta', titulo: 'paleta.titulo', atajo: 'Ctrl+Shift+P', ejecutar: () => usarProductividad.setState({ paleta: true }) },
+  { id: 'workflows', titulo: 'workflow.abrir', ejecutar: () => abrirWorkflows() },
+  { id: 'workflow.guardar', titulo: 'workflow.guardarComo', disponible: () => !!comandoActual(), ejecutar: () => guardarComoWorkflow(comandoActual() ?? '') },
+  { id: 'notebooks', titulo: 'notebook.abrir', ejecutar: () => abrirNotebooks() },
   { id: 'pestana.nueva', titulo: 'accion.pestanaNueva', atajo: 'Ctrl+Shift+T', ejecutar: () => abrirPestana() },
   { id: 'pestana.cerrar', titulo: 'accion.pestanaCerrar', ejecutar: () => cerrarPestana(pestanaActual().id) },
   { id: 'pestana.siguiente', titulo: 'accion.pestanaSiguiente', atajo: 'Ctrl+Tab', ejecutar: () => rotarPestana(1) },

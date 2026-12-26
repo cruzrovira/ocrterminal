@@ -84,5 +84,83 @@
     "pegar": "Pegar",
     "bloqueAnterior": "Bloque anterior",
     "bloqueSiguiente": "Bloque siguiente"
+  },
+  "paleta": {
+    "titulo": "Paleta de comandos",
+    "buscar": "Buscar acciones, pestañas, workflows, notebooks e historial",
+    "resultados": "Resultados",
+    "vacio": "No hay coincidencias",
+    "ayuda": "> acciones · w: workflows · n: notebooks · h: historial",
+    "cerrarPanel": "Cerrar el panel lateral",
+    "pendiente": "Hay un programa en curso: el texto irá al editor cuando vuelva el prompt.",
+    "copiar": "Copiar",
+    "descartar": "Descartar",
+    "tipo": {
+      "accion": "Acción",
+      "pestana": "Pestaña",
+      "workflow": "Workflow",
+      "notebook": "Notebook",
+      "historial": "Historial"
+    }
+  },
+  "completar": {
+    "lista": "Sugerencias",
+    "tipo": {
+      "comando": "comando",
+      "subcomando": "subcomando",
+      "archivo": "archivo",
+      "carpeta": "carpeta",
+      "rama": "rama",
+      "script": "script",
+      "opcion": "opción"
+    }
+  },
+  "workflow": {
+    "titulo": "Workflows",
+    "abrir": "Abrir workflows",
+    "guardarComo": "Guardar como workflow",
+    "filtrar": "Filtrar workflows",
+    "nuevo": "Nuevo workflow",
+    "editarTitulo": "Editar workflow",
+    "personal": "Personal",
+    "proyecto": "Proyecto",
+    "vacio": "Todavía no hay workflows",
+    "sinCoincidencias": "Ningún workflow coincide",
+    "editar": "Editar",
+    "editarDe": "Editar {{nombre}}",
+    "borrar": "Borrar",
+    "borrarDe": "Borrar {{nombre}}",
+    "preguntaBorrar": "¿Borrar «{{nombre}}»?",
+    "confirmarBorrar": "Sí, borrar",
+    "cancelar": "Cancelar",
+    "insertar": "Insertar",
+    "volver": "Volver",
+    "vistaPrevia": "Vista previa",
+    "avisoProyecto": "Viene del repositorio y es de solo lectura. Revisa el comando antes de ejecutarlo.",
+    "nombre": "Nombre",
+    "descripcion": "Descripción",
+    "descripcionDe": "Descripción de {{nombre}}",
+    "comando": "Comando",
+    "ayudaParametros": "Escribe los parámetros como {{ejemplo}}.",
+    "predeterminado": "Valor predeterminado",
+    "predeterminadoDe": "Valor predeterminado de {{nombre}}",
+    "etiquetas": "Etiquetas (separadas por comas)",
+    "guardar": "Guardar",
+    "errorGuardar": "No se pudo guardar: hacen falta un nombre y un comando."
+  },
+  "notebook": {
+    "titulo": "Notebooks",
+    "abrir": "Abrir notebooks",
+    "nuevo": "Nuevo notebook",
+    "tituloNuevo": "Notebook nuevo",
+    "sinTitulo": "Sin título",
+    "vacio": "Todavía no hay notebooks",
+    "lista": "Todos",
+    "ver": "Ver",
+    "editar": "Editar",
+    "texto": "Texto del notebook en Markdown",
+    "insertar": "Insertar en la terminal",
+    "borrarDe": "Borrar {{nombre}}",
+    "errorGuardar": "No se pudo guardar. El texto sigue aquí; vuelve a intentarlo editándolo."
   }
 }
