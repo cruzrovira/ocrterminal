@@ -1,6 +1,7 @@
 // Instala, ejecuta, reinstala encima y desinstala, comprobando que los datos del usuario se conservan.
 // Modifica el Windows en el que se ejecuta: está pensado para las máquinas desechables de GitHub.
 // Uso: node scripts/probar-instalador.mjs <instalador.exe>
+import './motivo.mjs';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';

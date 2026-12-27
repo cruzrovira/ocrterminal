@@ -1,5 +1,6 @@
 // Abre la aplicación ya empaquetada, con sus protecciones activas, y ejecuta un comando real.
 // Uso: node scripts/probar-paquete.mjs [ruta del ejecutable]
+import './motivo.mjs';
 import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, readdirSync, readFileSync } from 'node:fs';

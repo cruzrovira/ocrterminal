@@ -1,5 +1,6 @@
 // Abre la versión portable dos veces y comprueba que ejecuta comandos, guarda sus datos al lado,
 // los conserva y no toca los de la versión instalada. Uso: node scripts/probar-portable.mjs <portable.exe>
+import './motivo.mjs';
 import { chromium } from '@playwright/test';
 import { execFileSync, spawn } from 'node:child_process';
 import { copyFileSync, existsSync, mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -37,6 +38,9 @@ await abrir(async (pag) => {
   if (!(await pag.evaluate(() => window.ocr.historial.buscar('ñandú'))).length) throw new Error('No conservó el historial');
 });
 const restos = temporales().filter((d) => !previas.has(d));
-if (restos.length) throw new Error(`Dejó archivos temporales: ${restos.join(', ')}`);
+if (restos.length) {
+  const dentro = restos.map((d) => { try { return `${d}: ${readdirSync(path.join(os.tmpdir(), d, 'app'), { recursive: true }).slice(0, 8).join(', ')}`; } catch (e) { return `${d}: ${e.code}`; } });
+  throw new Error(`Dejó archivos temporales. ${dentro.join(' | ')}`);
+}
 if (fecha() !== antes) throw new Error('Cambiaron los datos de la versión instalada (si la tienes abierta, ciérrala y repite)');
 console.log('Portable correcta');
