@@ -20,6 +20,12 @@ test('archivos con espacios, solo carpetas con cd y ocultos bajo demanda', async
   expect(await textos('cat se')).toContain('señal.txt'); expect(await textos('cd mi')).toEqual(['"mis docs\\"']);
   expect(await textos('cd ')).not.toContain('.oculta\\'); expect(await textos('cd .o')).toEqual(['.oculta\\']);
 });
+test('cd solo ofrece carpetas de la carpeta actual, también tras una con espacios', async () => {
+  mkdirSync(path.join(dir, 'mis docs/dentro'), { recursive: true });
+  expect(await textos('cd ')).toEqual(['mis docs\\', 'src\\'].map((t) => (t.includes(' ') ? `"${t}"` : t)));
+  expect(await textos('cd "mis docs\\"')).toEqual(['"mis docs\\dentro\\"']); expect(await textos('cd "mis docs\\de')).toEqual(['"mis docs\\dentro\\"']);
+  for (const c of [null, '\\\\servidor\\x', '/home/u']) expect((await completar('cd ', c)).sugerencias).toEqual([]);
+});
 test('solo sustituye la última palabra del último comando', async () => { expect(await completar('echo a | git sta', dir)).toMatchObject({ desde: 13, sugerencias: [{ texto: 'stash' }, { texto: 'status' }] }); });
 test('no consulta recursos de red', async () => expect(await textos('cat \\\\servidor\\x\\')).toEqual([]));
 test('workflows personales y de proyecto; uno dañado no oculta el resto', () => {

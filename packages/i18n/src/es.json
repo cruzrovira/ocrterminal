@@ -243,6 +243,11 @@
     "vacio": "No hay comandos que coincidan"
   },
   "accion": {
+    "limpiar": "Limpiar la pantalla",
+    "limpiarTodo": "Borrar todo el contenido de la terminal",
+    "letraMayor": "Aumentar el tamaño de letra",
+    "letraMenor": "Reducir el tamaño de letra",
+    "letraInicial": "Restablecer el tamaño de letra",
     "pestanaNueva": "Nueva pestaña",
     "pestanaCerrar": "Cerrar pestaña",
     "pestanaSiguiente": "Pestaña siguiente",

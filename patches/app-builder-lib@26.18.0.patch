@@ -1,0 +1,19 @@
+diff --git a/templates/nsis/portable.nsi b/templates/nsis/portable.nsi
+index e5436bb0f810058b52e15ce65b3d256f86dabc6f..bf56dc2c04f1e2fbc3c64e5c58c22311cd03619d 100644
+--- a/templates/nsis/portable.nsi
++++ b/templates/nsis/portable.nsi
+@@ -87,5 +87,13 @@ Section
+   SetErrorLevel $0
+ 
+   SetOutPath $EXEDIR
+-	RMDir /r $INSTDIR
++  ; Al salir, Windows puede retener unos instantes los archivos: se reintenta hasta 15 s.
++  StrCpy $1 0
++  limpiar:
++  RMDir /r $INSTDIR
++  IfFileExists "$INSTDIR\*.*" 0 limpio
++  IntOp $1 $1 + 1
++  Sleep 250
++  IntCmp $1 60 limpio limpiar limpio
++  limpio:
+ SectionEnd

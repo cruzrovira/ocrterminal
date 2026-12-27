@@ -13,7 +13,7 @@ export interface OpcionesExtras {
   esRecorrido(t: import('@codemirror/state').Transaction): boolean;
 }
 
-const sugerido = StateEffect.define<string>();
+const sugerido = StateEffect.define<string | null>();
 
 class Fantasma extends WidgetType {
   constructor(private readonly texto: string) { super(); }
@@ -33,6 +33,8 @@ const fantasma = StateField.define<string | null>({
   create: () => null,
   update(valor, tr) {
     for (const e of tr.effects) if (e.is(sugerido)) valor = e.value;
+    // Con la lista abierta sobraría: serían dos propuestas a la vez.
+    if (completionStatus(tr.state)) return null;
     const texto = tr.state.doc.toString(), c = tr.state.selection.main;
     return valor && texto && tr.state.doc.lines === 1 && c.empty && c.head === texto.length && valor.length > texto.length && valor.startsWith(texto) && !valor.includes('\n') ? valor : null;
   },
@@ -83,7 +85,7 @@ export function extras(o: OpcionesExtras): Extension {
       if (!u.docChanged || u.transactions.some((t) => o.esRecorrido(t))) return;
       const { doc } = u.state, texto = doc.toString();
       if (!texto.trim() || doc.lines > 1) return;
-      void o.sugerir(texto).then((s) => { if (s && u.view.state.doc === doc) u.view.dispatch({ effects: sugerido.of(s) }); });
+      void o.sugerir(texto).then((s) => { if (u.view.state.doc === doc && s !== u.view.state.field(fantasma)) u.view.dispatch({ effects: sugerido.of(s) }); });
     },
   }));
 

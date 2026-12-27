@@ -38,17 +38,24 @@ main{position:relative;flex:1;min-height:0;display:flex}
 .xterm .xterm-viewport,.xterm .xterm-scrollable-element{background:transparent!important}
 .xterm-viewport{scrollbar-width:thin;scrollbar-color:var(--realce) transparent}
 
-.hueco-editor{position:relative;height:38px;flex:none}
+.hueco-editor{position:relative;height:calc(var(--tamano) + 24px);flex:none}
 .alterna .hueco-editor{display:none}
 .editor{position:absolute;left:0;right:0;bottom:0;z-index:7;max-height:190px;overflow:auto;background:var(--superficie);border-top:1px solid var(--linea)}
 .editor.oculto{visibility:hidden}
-.editor .cm-editor{font-size:13px}
+.editor .cm-editor{font-size:calc(var(--tamano) - 1px)}
 .editor .cm-editor.cm-focused{outline:none}
 .editor:focus-within{box-shadow:inset 3px 0 var(--acento)}
-.editor .cm-scroller{font-family:var(--fuente);line-height:20px}
+.editor .cm-scroller{font-family:var(--fuente);line-height:calc(var(--tamano) + 6px)}
 .editor .cm-content{padding:8px 0;caret-color:var(--acento)}
 .editor .cm-line{padding:0 20px}
 .editor .cm-placeholder{color:var(--tenue)}
+.tk-comando{color:var(--ansi-green);font-weight:600}
+.tk-opcion{color:var(--ansi-cyan)}
+.tk-cadena{color:var(--ansi-yellow)}
+.tk-variable,.tk-numero{color:var(--ansi-magenta)}
+.tk-ruta{color:var(--ansi-blue)}
+.tk-operador,.tk-clave{color:var(--acento);font-weight:600}
+.tk-comentario{color:var(--tenue);font-style:italic}
 
 .marcos{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5}
 .bloque{position:absolute;left:0;right:14px;border-left:3px solid var(--acento);border-top:1px solid var(--linea)}

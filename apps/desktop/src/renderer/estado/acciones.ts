@@ -1,4 +1,5 @@
 /** Registro único de acciones de la interfaz: de aquí salen los atajos y, más adelante, la paleta de comandos. */
+import { usarAjustes } from './ajustes.ts';
 import { controladorActivo } from './controlador.ts';
 import { abrirPanelIa, cerrarPanelIa, usarIa } from './ia.ts';
 import { abrirPestana, actualizarPanel, cerrarPanel, cerrarPestana, dividirPanel, infoActiva, pestanaActual, rotarPanel, rotarPestana, usarEspacio } from './espacio.ts';
@@ -9,6 +10,8 @@ export interface Accion {
   /** Clave i18n del nombre visible. */
   titulo: string;
   atajo?: string;
+  /** Otras combinaciones con el mismo efecto (cambian según la distribución del teclado). */
+  tambien?: readonly string[];
   ejecutar(): void;
   /** Si devuelve false, la combinación de teclas sigue su camino hasta la shell. */
   disponible?(): boolean;
@@ -20,6 +23,12 @@ const haySeleccion = () => infoActiva().seleccionado !== null;
 const panelActivo = () => pestanaActual().activo;
 /** Lo que se guardaría como workflow: el bloque seleccionado o lo escrito en el editor. */
 const comandoActual = () => controladorActivo()?.comandoSeleccionado() ?? (controladorActivo()?.editor.texto().trim() || undefined);
+const TAMANO = 14;
+/** Cambia el tamaño de letra; 0 vuelve al inicial. */
+const letra = (paso: number) => {
+  const actual = usarAjustes.getState().tamanoFuente, nuevo = paso ? Math.min(32, Math.max(8, actual + paso)) : TAMANO;
+  if (nuevo !== actual) void window.ocr.ajustes.guardar({ tamanoFuente: nuevo });
+};
 /** Cierra solo si ya se está en el panel; si no, lo abre y lleva allí el teclado. */
 const alternarPanelIa = () => {
   if (!usarIa.getState().abierto || !document.activeElement?.closest('.agente')) return abrirPanelIa();
@@ -43,6 +52,11 @@ export const ACCIONES: readonly Accion[] = [
   { id: 'panel.anterior', titulo: 'accion.panelAnterior', atajo: 'Ctrl+Alt+ArrowLeft', ejecutar: () => rotarPanel(-1) },
   { id: 'ajustes', titulo: 'accion.ajustes', atajo: 'Ctrl+,', ejecutar: () => usarEspacio.setState((e) => ({ ajustesAbiertos: !e.ajustesAbiertos })) },
   { id: 'buscar', titulo: 'accion.buscar', atajo: 'Ctrl+Shift+F', ejecutar: () => actualizarPanel(panelActivo(), { buscando: true }) },
+  { id: 'limpiar', titulo: 'accion.limpiar', atajo: 'Ctrl+L', disponible: () => enPrompt() && enTerminal(), ejecutar: () => controladorActivo()?.limpiar() },
+  { id: 'limpiar.todo', titulo: 'accion.limpiarTodo', atajo: 'Ctrl+Shift+K', disponible: () => enPrompt() && enTerminal(), ejecutar: () => controladorActivo()?.limpiar(true) },
+  { id: 'letra.mayor', titulo: 'accion.letraMayor', atajo: 'Ctrl++', tambien: ['Ctrl+Shift++', 'Ctrl+='], ejecutar: () => letra(1) },
+  { id: 'letra.menor', titulo: 'accion.letraMenor', atajo: 'Ctrl+-', ejecutar: () => letra(-1) },
+  { id: 'letra.inicial', titulo: 'accion.letraInicial', atajo: 'Ctrl+0', ejecutar: () => letra(0) },
   { id: 'historial', titulo: 'accion.historial', atajo: 'Ctrl+R', disponible: () => enPrompt() && enTerminal(), ejecutar: () => actualizarPanel(panelActivo(), { historial: true }) },
   { id: 'copiar', titulo: 'accion.copiar', atajo: 'Ctrl+Shift+C', disponible: enTerminal, ejecutar: () => controladorActivo()?.copiarSeleccion() },
   { id: 'pegar', titulo: 'accion.pegar', atajo: 'Ctrl+Shift+V', disponible: enTerminal, ejecutar: () => void controladorActivo()?.pegar() },
@@ -60,7 +74,7 @@ const combinacion = (e: KeyboardEvent) => [e.ctrlKey && 'Ctrl', e.altKey && 'Alt
 /** Atiende los atajos antes que la terminal y el editor. */
 export function escucharAtajos() {
   const antes = (e: KeyboardEvent) => {
-    const c = combinacion(e), accion = ACCIONES.find((a) => a.atajo === c);
+    const c = combinacion(e), accion = ACCIONES.find((a) => a.atajo === c || a.tambien?.includes(c));
     if (!accion || accion.disponible?.() === false) return;
     e.preventDefault(); e.stopPropagation();
     accion.ejecutar();

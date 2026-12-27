@@ -103,6 +103,15 @@ test('Tab completa una sola opción o abre la lista, con carpetas con espacios',
   await expect(editor(pagina)).not.toBeFocused();
 });
 
+test('tras cd solo se sugieren carpetas que existen en la actual', async ({ pagina }) => {
+  await ejecutar(pagina, `cd '${trabajo()}'`);
+  await ejecutar(pagina, 'mkdir proyecto-uno'); await ejecutar(pagina, 'cd proyecto-uno');
+  await escribir(pagina, 'cd pro'); await pagina.waitForTimeout(500);
+  await expect(fantasma(pagina)).toHaveCount(0);
+  await limpiar(pagina); await ejecutar(pagina, 'mkdir proyecto-dos');
+  await escribir(pagina, 'cd pro'); await expect(fantasma(pagina)).toHaveText('yecto-dos\\');
+});
+
 test('sugiere en gris desde el historial y solo se envía si se acepta', async ({ pagina }) => {
   await ejecutar(pagina, 'echo sugerencia muy larga');
   await escribir(pagina, 'echo sug');

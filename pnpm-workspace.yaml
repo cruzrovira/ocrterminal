@@ -8,3 +8,5 @@ allowBuilds:
   esbuild: false
   node-pty: false
   electron-winstaller: false
+patchedDependencies:
+  app-builder-lib@26.18.0: patches/app-builder-lib@26.18.0.patch

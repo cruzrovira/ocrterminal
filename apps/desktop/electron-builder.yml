@@ -22,7 +22,7 @@ electronFuses:
   enableCookieEncryption: true
 win:
   icon: recursos/icono.png
-  target: [{ target: nsis, arch: [arm64, x64] }]
+  target: [{ target: nsis, arch: [arm64, x64] }, { target: portable, arch: [arm64, x64] }]
   artifactName: ocrterminal-instalador-${arch}.${ext}
 nsis:
   oneClick: false
@@ -32,3 +32,8 @@ nsis:
   # Español e inglés; el instalador usa el idioma de Windows.
   installerLanguages: [es_ES, en_US]
   deleteAppDataOnUninstall: false
+portable:
+  artifactName: ocrterminal-portable-${arch}.${ext}
+  buildUniversalInstaller: false
+  # true = carpeta temporal distinta en cada apertura: con una fija, abrirla dos veces borraría la que está en uso.
+  unpackDirName: true

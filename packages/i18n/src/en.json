@@ -243,6 +243,11 @@
     "vacio": "No matching commands"
   },
   "accion": {
+    "limpiar": "Clear the screen",
+    "limpiarTodo": "Erase all terminal content",
+    "letraMayor": "Increase font size",
+    "letraMenor": "Decrease font size",
+    "letraInicial": "Reset font size",
     "pestanaNueva": "New tab",
     "pestanaCerrar": "Close tab",
     "pestanaSiguiente": "Next tab",

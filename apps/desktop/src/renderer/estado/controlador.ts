@@ -49,7 +49,17 @@ export class Controlador {
       interrumpir: () => this.escribir('\x03'),
       salir: () => term.focus(),
       completar: (linea) => window.ocr.completar(linea, usarEspacio.getState().paneles[panel]?.cwd ?? null),
-      sugerir: (texto) => window.ocr.historial.buscar(texto, 500).then((h) => h.find((x) => x.comando.length > texto.length && x.comando.startsWith(texto) && !x.comando.includes('\n'))?.comando ?? null),
+      sugerir: async (texto) => {
+        const previos = (await window.ocr.historial.buscar(texto, 500)).map((x) => x.comando).filter((c) => c.length > texto.length && c.startsWith(texto) && !c.includes('\n'));
+        const cambia = /^\s*(cd|chdir|sl|set-location|pushd)\s/i;
+        if (!cambia.test(texto)) return previos.find((c) => !cambia.test(c)) ?? null;
+        // Al cambiar de carpeta solo vale lo que existe en la actual; el historial decide cuál va primero.
+        const { desde, sugerencias } = await window.ocr.completar(texto, usarEspacio.getState().paneles[panel]?.cwd ?? null);
+        if (!texto.slice(desde)) return null;
+        const limpio = (c: string) => c.replace(/["']/g, '').replace(/[\\/]+$/, '').toLowerCase();
+        const opciones = sugerencias.map((s) => texto.slice(0, desde) + s.texto).filter((c) => c.startsWith(texto) && c.length > texto.length), usadas = previos.map(limpio);
+        return opciones.sort((a, b) => (usadas.indexOf(limpio(a)) + 1 || Infinity) - (usadas.indexOf(limpio(b)) + 1 || Infinity) || 0)[0] ?? null;
+      },
       anteriores: () => window.ocr.historial.buscar('', 500).then((h) => h.map((e) => e.comando)),
     });
 
@@ -123,6 +133,21 @@ export class Controlador {
     this.escribir(teclasDe(texto, this.tipo, this.term.modes.bracketedPasteMode));
     this.seleccionar(null);
     this.term.scrollToBottom();
+  }
+
+  /**
+   * Vacía la pantalla y deja el prompt arriba. Lo anterior sube al desplazamiento, o se borra con `todo`.
+   * Lo escrito en el editor no se toca.
+   */
+  limpiar(todo = false) {
+    this.seleccionar(null);
+    const { rows } = this.term;
+    // Se empuja la pantalla hacia arriba antes de que la shell la borre: así no se pierde ni descoloca los bloques.
+    this.term.write(`\x1b7\x1b[${rows};1H${'\n'.repeat(rows)}\x1b8${todo ? '\x1b[3J' : ''}`, () => {
+      if (todo) this.bloques?.vaciar();
+      this.escribir('\f');
+      this.term.scrollToBottom(); this.pintar();
+    });
   }
 
   private ajustar() { if (this.vivo) { this.ajuste.fit(); this.desplazar(); this.pintar(); } }

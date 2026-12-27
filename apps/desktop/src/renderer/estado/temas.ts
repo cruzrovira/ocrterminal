@@ -35,5 +35,6 @@ export const temaDe = (id: string) => TEMAS.find((t) => t.id === id) ?? TEMAS[0]
 /** Lleva el tema a las variables CSS; las terminales se actualizan por su cuenta. */
 export function aplicarTema(t: Tema, raiz: HTMLElement) {
   for (const [k, v] of Object.entries(t.ui)) raiz.style.setProperty(`--${k}`, v);
+  for (const n of NOMBRES) raiz.style.setProperty(`--ansi-${n}`, t.terminal[n]!);
   raiz.style.colorScheme = t.oscuro ? 'dark' : 'light';
 }

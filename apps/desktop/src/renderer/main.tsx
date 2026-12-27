@@ -14,6 +14,7 @@ const aplicar = (a: typeof inicial) => {
   document.documentElement.lang = a.idioma;
   aplicarTema(temaDe(a.tema), document.documentElement);
   document.documentElement.style.setProperty('--fuente', a.fuente);
+  document.documentElement.style.setProperty('--tamano', `${a.tamanoFuente}px`);
   document.documentElement.style.setProperty('--opacidad', String(a.opacidad / 100));
   if (traductor.language !== a.idioma) void traductor.changeLanguage(a.idioma);
 };

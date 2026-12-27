@@ -42,6 +42,12 @@ export class Bloques {
     });
   }
 
+  /** Olvida los bloques terminados; se usa al borrar todo el contenido. */
+  vaciar() {
+    for (const b of this.lista.splice(0)) if (b !== this.actual) { b.marcaInicio?.dispose(); b.marcaCuerpo?.dispose(); b.marcaFin?.dispose(); }
+    if (this.actual) this.lista.push(this.actual);
+  }
+
   private marca(tipo: string, valor: string, numero?: string) {
     if (tipo === 'P') this.cwd = texto(valor);
     else if (tipo === 'A') { this.prompt?.dispose(); this.prompt = this.term.registerMarker(0); }

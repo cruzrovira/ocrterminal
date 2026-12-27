@@ -1,22 +1,11 @@
 import type { Sugerencia } from '@ocr/contracts';
 import { extras, type OpcionesExtras } from './productividad/editorExtras.ts';
-import { defaultKeymap, history, historyKeymap, insertNewline } from '@codemirror/commands';
-import { HighlightStyle, StreamLanguage, syntaxHighlighting } from '@codemirror/language';
-import { powerShell } from '@codemirror/legacy-modes/mode/powershell';
-import { shell } from '@codemirror/legacy-modes/mode/shell';
+import { resaltado } from './resaltado.ts';
+import { defaultKeymap, deleteGroupBackward, deleteLineBoundaryBackward, deleteToLineEnd, history, historyKeymap, insertNewline } from '@codemirror/commands';
 import { Annotation, Compartment, EditorState, Prec } from '@codemirror/state';
 import { EditorView, keymap, placeholder } from '@codemirror/view';
-import { tags } from '@lezer/highlight';
 import type { TipoShell } from '@ocr/contracts';
 
-const resaltado = HighlightStyle.define([
-  { tag: [tags.keyword, tags.operator], color: 'var(--acento)' },
-  { tag: [tags.string, tags.special(tags.string)], color: 'var(--bien)' },
-  { tag: tags.comment, color: 'var(--tenue)', fontStyle: 'italic' },
-  { tag: [tags.variableName, tags.number, tags.atom], color: 'color-mix(in srgb, var(--mal) 55%, var(--texto))' },
-  { tag: [tags.standard(tags.variableName), tags.attributeName], fontWeight: '600' },
-]);
-const lenguaje = (tipo: TipoShell) => StreamLanguage.define(tipo === 'pwsh' || tipo === 'powershell' ? powerShell : shell);
 /** Marca los cambios que vienen del historial para no reiniciar el recorrido. */
 const delHistorial = Annotation.define<boolean>();
 
@@ -42,11 +31,15 @@ export class EditorComandos {
             { key: 'ArrowUp', run: () => this.recorrer(1) },
             { key: 'ArrowDown', run: () => this.recorrer(-1) },
             { key: 'Ctrl-c', run: (v) => { if (!v.state.selection.main.empty) return false; this.poner(''); o.interrumpir(); return true; } },
+            // Los de siempre en una shell.
+            { key: 'Ctrl-u', run: deleteLineBoundaryBackward, preventDefault: true },
+            { key: 'Ctrl-k', run: deleteToLineEnd, preventDefault: true },
+            { key: 'Ctrl-w', run: deleteGroupBackward, preventDefault: true },
             { key: 'Escape', run: () => { o.salir(); return true; } },
           ])),
           extras({ completar: o.completar, sugerir: o.sugerir, nombreTipo: (t) => this.nombresTipo[t] ?? t, esRecorrido: (t) => !!t.annotation(delHistorial) }),
           history(), keymap.of([...defaultKeymap, ...historyKeymap]), EditorView.lineWrapping,
-          this.idioma.of([]), this.textos.of([]), syntaxHighlighting(resaltado),
+          this.idioma.of([]), this.textos.of([]),
           EditorView.updateListener.of((u) => { if (u.docChanged && !u.transactions.some((t) => t.annotation(delHistorial))) { this.lista = null; this.indice = -1; } }),
         ],
       }),
@@ -77,7 +70,7 @@ export class EditorComandos {
   seleccion() { const { from, to } = this.vista.state.selection.main; return this.vista.state.sliceDoc(from, to); }
   enfocar() { this.vista.focus(); }
   get enfocado() { return this.vista.hasFocus || this.vista.dom.contains(document.activeElement); }
-  usarShell(tipo: TipoShell) { this.vista.dispatch({ effects: this.idioma.reconfigure(lenguaje(tipo)) }); }
+  usarShell(tipo: TipoShell) { this.vista.dispatch({ effects: this.idioma.reconfigure(resaltado(tipo === 'pwsh' || tipo === 'powershell')) }); }
   rotular(etiqueta: string, ayuda: string, lista: string, tipos: Record<Sugerencia['tipo'], string>) {
     this.nombresTipo = tipos;
     this.vista.dispatch({ effects: this.textos.reconfigure([EditorView.contentAttributes.of({ 'aria-label': etiqueta }), EditorState.phrases.of({ Completions: lista }), placeholder(ayuda)]) });

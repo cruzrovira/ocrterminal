@@ -198,6 +198,52 @@ test('los paneles laterales cambian de ancho con ratón y teclado, y lo recuerda
   await tirador.dblclick(); await expect.poll(ancho).toBe(330);
 });
 
+test('colorea el comando mientras se escribe', async ({ pagina }) => {
+  await listo(pagina); await editor(pagina).click();
+  await pagina.keyboard.type('git commit -m "hola $env:USERNAME" | sort');
+  const ed = editor(pagina);
+  await expect(ed.locator('.tk-comando')).toHaveText(['git', 'sort']); await expect(ed.locator('.tk-opcion')).toHaveText('-m');
+  await expect(ed.locator('.tk-variable')).toHaveText('$env:USERNAME');
+  const color = (c: string) => ed.locator(c).first().evaluate((e) => getComputedStyle(e).color);
+  expect(new Set([await color('.tk-comando'), await color('.tk-opcion'), await color('.tk-cadena'), await color('.tk-variable')]).size).toBe(4);
+  await expect(ed).toHaveText('git commit -m "hola $env:USERNAME" | sort');
+});
+
+for (const shell of ['pwsh', 'powershell', 'bash']) test.describe(`limpiar en ${shell}`, () => {
+  test.use({ ajustes: { shell } });
+  test('Ctrl+L vacía la pantalla sin perder lo escrito ni lo anterior; Ctrl+Mayús+K lo borra todo', async ({ pagina }) => {
+    await enEditor(pagina, 'echo antes-de-limpiar');
+    await expect(bloque(pagina, 'echo antes-de-limpiar: Correcto')).toBeVisible({ timeout: 20000 });
+    await listo(pagina); await pagina.keyboard.type('a medias'); await pagina.keyboard.press('Control+l');
+    await expect(filas(pagina)).not.toContainText('antes-de-limpiar'); await expect(bloque(pagina, 'echo antes-de-limpiar: Correcto')).toHaveCount(0);
+    await expect(editor(pagina)).toHaveText('a medias'); await expect(editor(pagina)).toBeFocused();
+    // El prompt vuelve arriba y no abajo ni partido.
+    const primera = () => filas(pagina).evaluate((e) => [...e.children].findIndex((f) => f.textContent!.trim()));
+    await expect.poll(primera).toBeLessThan(2); await expect.poll(primera).toBeGreaterThanOrEqual(0);
+    await pagina.screenshot({ path: `test-results/limpiar-${shell}.png` });
+    await pagina.keyboard.press('Control+c'); await enEditor(pagina, 'echo despues');
+    await expect(bloque(pagina, 'echo despues: Correcto')).toBeVisible({ timeout: 20000 });
+    await listo(pagina); await pagina.keyboard.press('Control+ArrowUp'); await pagina.keyboard.press('Control+ArrowUp');
+    await expect(bloque(pagina, 'echo antes-de-limpiar: Correcto')).toBeVisible();
+    await pagina.keyboard.press('Control+Shift+K');
+    await expect(pagina.getByRole('article')).toHaveCount(0); await expect(filas(pagina)).not.toContainText('despues');
+    await pagina.mouse.move(300, 200); await pagina.mouse.wheel(0, -3000); await expect(filas(pagina)).not.toContainText('antes-de-limpiar');
+    await enEditor(pagina, 'echo final'); await expect(bloque(pagina, 'echo final: Correcto')).toBeVisible({ timeout: 20000 });
+  });
+});
+
+test('atajos de edición y tamaño de letra', async ({ pagina }) => {
+  await listo(pagina); await editor(pagina).click();
+  await pagina.keyboard.type('uno dos tres'); await pagina.keyboard.press('Control+w'); await expect(editor(pagina)).toHaveText('uno dos ');
+  await pagina.keyboard.press('Home'); await pagina.keyboard.press('Control+ArrowRight'); await pagina.keyboard.press('Control+k'); await expect(editor(pagina)).toHaveText('uno');
+  await pagina.keyboard.press('Control+u'); await expect(editor(pagina)).toHaveText(/Escribe un comando/);
+  const tamano = () => pagina.evaluate(() => window.ocr.ajustes.leer().then((a) => a.tamanoFuente));
+  const alto = async () => (await editor(pagina).boundingBox())!.height, antes = await alto();
+  await pagina.keyboard.press('Control++'); await pagina.keyboard.press('Control+='); await expect.poll(tamano).toBe(16); await expect.poll(alto).toBeGreaterThan(antes);
+  await pagina.keyboard.press('Control+-'); await expect.poll(tamano).toBe(15);
+  await pagina.keyboard.press('Control+0'); await expect.poll(tamano).toBe(14);
+});
+
 test.describe('en inglés', () => {
   test.use({ ajustes: { idioma: 'en' } });
   test('la interfaz se muestra traducida', async ({ pagina }) => {

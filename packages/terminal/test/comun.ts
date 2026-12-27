@@ -8,6 +8,8 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { Bloques, teclasDe } from '../src/bloques.ts';
 import { abrirSesion, detectarShells, prepararIntegracion, type SesionPty } from '../src/nodo.ts';
 
+// Con el equipo cargado, el prompt Starship del usuario intercala avisos de lentitud en la salida que se compara.
+process.env.STARSHIP_LOG = 'error';
 const dir = path.join(mkdtempSync(path.join(os.tmpdir(), 'ocr-int-')), 'con espacio');
 prepararIntegracion(dir);
 export const shells = (await detectarShells()).filter((s) => s.tipo !== 'wsl' && s.tipo !== 'ssh');

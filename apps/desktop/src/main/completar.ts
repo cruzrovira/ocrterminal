@@ -14,7 +14,7 @@ const SUBCOMANDOS: Record<string, string> = {
 };
 const CON_RAMAS = new Set(['checkout', 'switch', 'merge', 'rebase', 'branch', 'log', 'diff', 'cherry-pick']);
 const INTERNOS = ['cd', 'ls', 'dir', 'cat', 'cls', 'clear', 'echo', 'mkdir', 'rm', 'cp', 'mv', 'pwd', 'exit', 'history'];
-const MAXIMO = 60;
+const MAXIMO = 60, CAMBIA_CARPETA = /^(cd|chdir|sl|Set-Location|pushd)$/i;
 
 let ejecutables: Promise<string[]> | undefined;
 const comandos = () => (ejecutables ??= Promise.all((process.env.PATH ?? '').split(path.delimiter).filter(Boolean).map((d) => readdir(d).catch(() => [])))
@@ -27,7 +27,7 @@ export function palabraActual(linea: string) {
     const c = linea[i]!;
     if (comilla) { if (c === comilla) comilla = ''; } else if (c === '"' || c === "'") comilla = c; else if (/\s/.test(c)) desde = i + 1;
   }
-  return { desde, palabra: linea.slice(desde).replace(/^["']/, '') };
+  return { desde, palabra: linea.slice(desde).replace(/^(["'])(.*?)\1?$/, '$2') };
 }
 function haciaArriba(cwd: string, nombre: string) {
   for (let d = cwd; ; d = path.dirname(d)) { try { statSync(path.join(d, nombre)); return path.join(d, nombre); } catch { if (d === path.dirname(d)) return null; } }
@@ -49,7 +49,7 @@ function scripts(cwd: string): string[] {
   try { return f ? Object.keys((JSON.parse(readFileSync(f, 'utf8')) as { scripts?: object }).scripts ?? {}) : []; } catch { return []; }
 }
 async function archivos(cwd: string | null, palabra: string, soloCarpetas: boolean): Promise<Sugerencia[]> {
-  if (!cwd) return []; // carpeta de WSL
+  if (!cwd) return []; // desconocida, de red o de WSL
   const corte = Math.max(palabra.lastIndexOf('/'), palabra.lastIndexOf('\\')) + 1, prefijo = palabra.slice(0, corte), resto = palabra.slice(corte).toLowerCase();
   const dir = path.resolve(cwd, prefijo.replace(/^~(?=[/\\])/, os.homedir()));
   if (dir.startsWith('\\\\')) return []; // consultar un recurso de red enviaría las credenciales de Windows
@@ -64,7 +64,7 @@ export async function completar(linea: string, cwd: string | null): Promise<Comp
   // Solo interesa el último tramo de una tubería o lista de comandos.
   const inicio = Math.max(...['|', ';', '&&', '\n'].map((s) => { const i = linea.lastIndexOf(s); return i < 0 ? 0 : i + s.length; }));
   const tramo = linea.slice(inicio), { desde, palabra } = palabraActual(tramo), antes = tramo.slice(0, desde).trim().split(/\s+/).filter(Boolean);
-  const dir = cwd?.startsWith('/') ? null : cwd && path.isAbsolute(cwd) && !cwd.startsWith('\\\\') ? cwd : os.homedir();
+  const dir = cwd && path.isAbsolute(cwd) && !cwd.startsWith('\\\\') ? cwd : null; // sin carpeta conocida no se inventa otra
   const filtrar = (l: string[], tipo: Sugerencia['tipo']): Sugerencia[] => l.filter((x) => x.toLowerCase().startsWith(palabra.toLowerCase())).slice(0, MAXIMO).map((texto) => ({ texto, tipo }));
   let r: Sugerencia[] = [];
   const esRuta = /^[.~]?[/\\]|^\.\.?[/\\]|^[A-Za-z]:/.test(palabra);
@@ -74,7 +74,7 @@ export async function completar(linea: string, cwd: string | null): Promise<Comp
     if (antes.length === 1 && SUBCOMANDOS[cmd]) r = filtrar(SUBCOMANDOS[cmd].split(' '), 'subcomando');
     if (cmd === 'git' && sub && CON_RAMAS.has(sub)) r = filtrar(dir ? ramas(dir) : [], 'rama');
     if (/^(npm|pnpm|yarn)$/.test(cmd) && (sub === 'run' || (antes.length === 1 && cmd !== 'npm'))) r.push(...filtrar(dir ? scripts(dir) : [], 'script'));
-    if (!r.length || (antes.length > 1 && sub !== 'run')) r.push(...(await archivos(dir, palabra, /^(cd|sl|Set-Location|pushd)$/i.test(cmd))));
+    if (!r.length || (antes.length > 1 && sub !== 'run')) r.push(...(await archivos(dir, palabra, CAMBIA_CARPETA.test(cmd))));
   }
   return { desde: inicio + desde, sugerencias: r.slice(0, MAXIMO) };
 }

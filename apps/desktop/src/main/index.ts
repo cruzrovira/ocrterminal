@@ -12,10 +12,12 @@ import { Credenciales } from './ia/credenciales.ts';
 import { ServiciosMcp } from './ia/mcp.ts';
 import { ServicioIa } from './ia/servicio.ts';
 import { abrirBase, Historial } from './historial.ts';
+import { datosPortables } from './portable.ts';
 import { Sesiones } from './sesiones.ts';
 
-// Las pruebas usan una carpeta de datos propia.
-if (process.env.OCR_DATOS) app.setPath('userData', process.env.OCR_DATOS);
+// Las pruebas y la versión portable usan una carpeta de datos propia.
+const datosPropios = datosPortables(process.env), carpetaDatos = process.env.OCR_DATOS ?? datosPropios;
+if (carpetaDatos) app.setPath('userData', carpetaDatos);
 app.setAppUserModelId('ocrterminal');
 // Dos procesos escribirían a la vez las credenciales y los ajustes. El bloqueo es por carpeta de datos.
 if (!app.requestSingleInstanceLock()) app.exit(0);

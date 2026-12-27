@@ -4,20 +4,26 @@ Terminal para Windows 11 que agrupa cada comando y su resultado en bloques y se 
 
 ## Instalar
 
-### 1. Descarga el instalador
+### 1. Elige tu descarga
 
-| Tu equipo | Descarga |
-|---|---|
-| La mayoría de los PC (Intel o AMD) | [**Descargar para x64**](https://github.com/cruzrovira/ocrterminal/releases/latest/download/ocrterminal-instalador-x64.exe) |
-| PC con procesador Snapdragon (ARM) | [**Descargar para ARM64**](https://github.com/cruzrovira/ocrterminal/releases/latest/download/ocrterminal-instalador-arm64.exe) |
+| Tu equipo | Instalador (recomendado) | Portable, sin instalar |
+|---|---|---|
+| La mayoría de los PC (Intel o AMD) | [**Instalador x64**](https://github.com/cruzrovira/ocrterminal/releases/latest/download/ocrterminal-instalador-x64.exe) | [Portable x64](https://github.com/cruzrovira/ocrterminal/releases/latest/download/ocrterminal-portable-x64.exe) |
+| PC con procesador Snapdragon (ARM) | [**Instalador ARM64**](https://github.com/cruzrovira/ocrterminal/releases/latest/download/ocrterminal-instalador-arm64.exe) | [Portable ARM64](https://github.com/cruzrovira/ocrterminal/releases/latest/download/ocrterminal-portable-arm64.exe) |
 
 ¿No sabes cuál es el tuyo? Abre **Configuración → Sistema → Información** y mira **Tipo de sistema**. Si pone «procesador basado en ARM», descarga ARM64; si no, x64.
 
 ### 2. Ábrelo
 
-Los instaladores aún no están firmados, así que Windows puede mostrar «Windows protegió su PC». Si lo has descargado de esta página, pulsa **Más información** y después **Ejecutar de todas formas**. No lo hagas con copias obtenidas en otros sitios.
+Los programas aún no están firmados, así que Windows puede mostrar «Windows protegió su PC». Si lo has descargado de esta página, pulsa **Más información** y después **Ejecutar de todas formas**. No lo hagas con copias obtenidas en otros sitios.
 
 Sigue los pasos del instalador. No necesita permisos de administrador.
+
+**Si elegiste la portable**, no hay nada que instalar: al abrir el archivo se abre la aplicación. Ten en cuenta que:
+
+- Guarda los ajustes y el historial en `ocrterminal-datos`, una carpeta junto al `.exe`. Para llevártela a otro sitio, copia las dos cosas.
+- Tarda más en abrirse, porque se descomprime cada vez.
+- Las cuentas y claves de IA están cifradas para tu usuario de Windows: en otro equipo tendrás que volver a conectarlas.
 
 ### 3. Conecta tu IA (opcional)
 
@@ -30,19 +36,23 @@ La terminal funciona sin IA. Para usar el agente, abre **Ajustes** (⚙) y elige
 
 ### Actualizar o desinstalar
 
-- **Actualizar:** descarga la versión nueva e instálala encima. Se conservan tus ajustes e historial. No hay actualizaciones automáticas.
+- **Actualizar:** descarga la versión nueva e instálala encima (o sustituye el `.exe` de la portable). Se conservan tus ajustes e historial. No hay actualizaciones automáticas.
 - **Desinstalar:** desde **Configuración → Aplicaciones**. Tus datos quedan en `%APPDATA%\ocrterminal`; borra esa carpeta si no los quieres.
 
 ## Atajos
 
 | Atajo | Acción |
 |---|---|
-| Ctrl+Shift+P | Buscar cualquier acción, workflow, notebook o comando anterior |
-| Ctrl+Shift+A | Abrir el agente de IA |
-| Ctrl+Shift+T | Nueva pestaña |
-| Ctrl+Shift+D / Ctrl+Shift+E | Dividir a la derecha / abajo |
+| Ctrl+Mayús+P | Buscar cualquier acción, workflow, notebook o comando anterior |
+| Ctrl+Mayús+A | Abrir el agente de IA |
+| Ctrl+Mayús+T | Nueva pestaña |
+| Ctrl+Mayús+D / Ctrl+Mayús+E | Dividir a la derecha / abajo |
 | Ctrl+R | Buscar en el historial |
 | Mayús+Intro | Añadir una línea sin ejecutar |
+| Ctrl+L | Vaciar la pantalla; lo anterior sigue ahí si subes |
+| Ctrl+Mayús+K | Borrar todo el contenido de la terminal |
+| Ctrl+U / Ctrl+K / Ctrl+W | Borrar hasta el principio, hasta el final o la palabra anterior |
+| Ctrl++ / Ctrl+- / Ctrl+0 | Aumentar, reducir o restablecer el tamaño de letra |
 | Ctrl+, | Ajustes |
 
 ## Seguridad
@@ -67,7 +77,7 @@ pnpm preparar
 pnpm empaquetar
 ```
 
-Los instaladores para x64 y ARM64 quedan en la carpeta `dist`. Se pueden crear ambos desde cualquiera de los dos tipos de equipo.
+Los instaladores y las versiones portables para x64 y ARM64 quedan en la carpeta `dist`. Se pueden crear ambos desde cualquiera de los dos tipos de equipo.
 
 ### Desarrollo
 
@@ -76,6 +86,7 @@ Los instaladores para x64 y ARM64 quedan en la carpeta `dist`. Se pueden crear a
 | `pnpm dev` | Abre la aplicación en modo desarrollo |
 | `pnpm verificar` | Tipos, compilación, pruebas unitarias y de extremo a extremo |
 | `node scripts/probar-paquete.mjs dist/win-unpacked/ocrterminal.exe` | Comprueba la aplicación x64 ya empaquetada (para ARM64, `dist/win-arm64-unpacked`) |
+| `node scripts/probar-portable.mjs dist/ocrterminal-portable-x64.exe` | Comprueba la versión portable |
 
 ### Publicar una versión
 
