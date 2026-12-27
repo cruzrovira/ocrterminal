@@ -45,6 +45,8 @@ test('Ctrl+C sin selección limpia el editor y llega a la shell', async ({ pagin
   await expect(editor(pagina)).toHaveText(/Escribe un comando/);
   await enEditor(pagina, 'Start-Sleep 30');
   await expect(editor(pagina)).toBeHidden();
+  // El editor se oculta al enviar; el bloque aparece cuando el comando ya está en marcha.
+  await expect(bloque(pagina, 'Start-Sleep 30: En ejecución')).toBeVisible({ timeout: 20000 });
   await pagina.keyboard.press('Control+c');
   await expect(editor(pagina)).toBeVisible({ timeout: 15000 });
 });

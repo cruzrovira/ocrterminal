@@ -36,6 +36,8 @@ export class Controlador {
   /** Hubo un cambio de tamaño desde la última vez que se comparó la fila con la shell. */
   private desalineada = false;
   private espera: ReturnType<typeof setTimeout> | undefined;
+  /** Lo tecleado antes de que exista la sesión. */
+  private pendiente = '';
   private enPrompt = false;
   /** El usuario está escribiendo en el prompt de la propia terminal: no se le quita el foco. */
   private tecleado = false;
@@ -101,6 +103,8 @@ export class Controlador {
       } });
       for (const [i, d] of antes.splice(0)) if (i === this.sesion) recibir(d);
       window.ocr.terminal.redimensionar(s.id, term.cols, term.rows);
+      if (this.pendiente) this.escribir(this.pendiente);
+      this.pendiente = '';
     }, () => actualizarPanel(panel, { fin: 'sinShell' }));
     controladores.set(panel, this);
   }
@@ -139,15 +143,26 @@ export class Controlador {
     clearTimeout(this.espera);
     this.espera = setTimeout(() => {
       if (!this.vivo || !this.desalineada || !this.enPrompt || this.term.buffer.active.type === 'alternate') return;
+      this.despertarBash();
       this.desalineada = false;
       if (this.bloques?.sincroniza) this.escribir(PREGUNTAR_FILA);
     }, 120);
   }
 
-  escribir(datos: string) { if (this.sesion) window.ocr.terminal.escribir(this.sesion, datos); }
+  /** Git Bash pierde la primera tecla tras un cambio de tamaño: se le da una sin efecto (Ctrl+@, poner marca). */
+  private despertarBash() {
+    if (this.tipo !== 'bash' || !this.desalineada) return;
+    this.desalineada = false;
+    this.escribir('\0');
+  }
+
+  escribir(datos: string) { if (this.sesion) window.ocr.terminal.escribir(this.sesion, datos); else this.pendiente += datos; }
 
   ejecutar(texto: string) {
+    if (this.enPrompt) this.despertarBash();
     this.escribir(teclasDe(texto, this.tipo, this.term.modes.bracketedPasteMode));
+    // Sin esperar a que la shell conteste: si no, las primeras letras siguientes irían al editor y el resto a la terminal.
+    this.cambiarPrompt(false);
     this.seleccionar(null);
     this.term.scrollToBottom();
   }

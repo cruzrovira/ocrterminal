@@ -35,7 +35,7 @@ main{position:relative;flex:1;min-height:0;display:flex}
 .espacio{position:relative;flex:1;min-width:200px}
 .vista{position:absolute;inset:0}
 .vista.escondida{visibility:hidden}
-.panel-terminal{position:absolute;display:flex;flex-direction:column;overflow:hidden;border-top:2px solid transparent}
+.panel-terminal{container-type:inline-size;position:absolute;display:flex;flex-direction:column;overflow:hidden;border-top:2px solid transparent}
 .panel-terminal.activo{border-top-color:var(--acento)}
 .zona{position:relative;flex:1;min-height:0;margin:4px 8px 0;overflow:hidden}
 .desplazable{position:absolute;inset:0}
@@ -67,8 +67,14 @@ main{position:relative;flex:1;min-height:0;display:flex}
 .bloque.bien{border-left-color:var(--bien)}
 .bloque.mal{border-left-color:var(--mal);background:color-mix(in srgb,var(--mal) 7%,transparent)}
 .bloque.elegido{background:color-mix(in srgb,var(--acento) 13%,transparent);border-left-width:6px}
-.acciones-bloque{position:absolute;right:28px;display:flex;align-items:center;gap:4px;font-size:11px;line-height:14px;color:var(--tenue)}
+.acciones-bloque{position:absolute;left:6px;right:28px;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px;font-size:11px;line-height:14px;color:var(--tenue)}
 .acciones-bloque button{pointer-events:auto;border:1px solid var(--linea);border-radius:4px;padding:0 7px;background:var(--superficie);color:var(--texto)}
+
+.acciones-bloque .icono{display:none}
+@container (max-width:470px){
+  .acciones-bloque .icono{display:inline}
+  .acciones-bloque .texto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
 
 .panel-terminal .cerrar-panel{position:absolute;top:3px;right:8px;z-index:6;width:20px;height:20px;padding:0;border:0;border-radius:4px;background:var(--superficie);color:var(--tenue);font-size:10px}
 .divisor{position:absolute;z-index:9;touch-action:none}

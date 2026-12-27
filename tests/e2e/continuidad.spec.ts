@@ -105,3 +105,40 @@ test('avisa de una versión nueva, abre las descargas y se puede omitir', async 
   expect(consultas).toBe(1);
   await app.close(); servidor.close();
 });
+
+for (const shell of ['pwsh', 'bash']) test.describe(`teclas en ${shell}`, () => {
+  test.use({ ajustes: { shell } });
+  test('no se pierde ninguna letra al abrir, tras Intro ni tras cambiar el ancho', async ({ pagina }) => {
+    test.slow();
+    // Se teclea antes de que la shell exista.
+    await expect(pagina.locator('.xterm-helper-textarea')).toBeFocused(); await pagina.keyboard.type('echo Al-abrir');
+    await expect(editor(pagina)).toBeVisible({ timeout: 20000 }); await pagina.waitForTimeout(300);
+    await pagina.keyboard.press('Enter'); await terminado(pagina, 'echo Al-abrir: Correcto');
+    // Seguido del Intro anterior, sin esperar.
+    await enEditor(pagina, 'sleep 2'); await pagina.keyboard.type('echo Seguido');
+    await terminado(pagina, 'sleep 2: Correcto'); await expect(editor(pagina)).toBeVisible(); await pagina.waitForTimeout(300);
+    await expect(editor(pagina)).toHaveText(/Escribe un comando/);
+    await pagina.keyboard.press('Enter'); await terminado(pagina, 'echo Seguido: Correcto');
+    // Intro sin nada no deja el editor oculto.
+    await editor(pagina).click(); await pagina.keyboard.press('Enter'); await expect(editor(pagina)).toBeVisible({ timeout: 10000 });
+    for (const ms of [0, 60, 250]) {
+      await pagina.keyboard.press('Control+,'); await pagina.waitForTimeout(ms);
+      await enEditor(pagina, `echo Ancho${ms}`); await terminado(pagina, `echo Ancho${ms}: Correcto`);
+    }
+  });
+});
+
+test('las acciones de un bloque caben en un panel estrecho', async ({ pagina }) => {
+  test.slow();
+  await expect(editor(pagina)).toBeVisible({ timeout: 20000 });
+  for (let i = 0; i < 3; i++) { await pagina.keyboard.press('Control+Shift+D'); await expect(vista(pagina).getByRole('group')).toHaveCount(i + 2); await expect(editor(pagina)).toBeVisible({ timeout: 20000 }); }
+  await enEditor(pagina, 'echo estrecho'); await terminado(pagina, 'echo estrecho: Correcto');
+  const bloque = panel(pagina).getByRole('article', { name: 'echo estrecho' }), caja = (await bloque.boundingBox())!, borde = (await panel(pagina).boundingBox())!;
+  await pagina.mouse.move(caja.x + 30, caja.y + caja.height - 6);
+  for (const nombre of ['Copiar comando', 'Copiar salida', 'Volver a ejecutar', 'Preguntar a la IA', 'Guardar como workflow']) {
+    const b = (await bloque.getByRole('button', { name: nombre }).boundingBox())!;
+    expect(b.x, nombre).toBeGreaterThanOrEqual(borde.x); expect(b.x + b.width, nombre).toBeLessThanOrEqual(borde.x + borde.width);
+  }
+  await pagina.screenshot({ path: 'test-results/estrecho.png' });
+  await bloque.getByRole('button', { name: 'Copiar comando' }).click(); await expect(bloque.getByRole('button', { name: 'Copiado' })).toBeVisible();
+});
