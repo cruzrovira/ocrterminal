@@ -8,6 +8,8 @@ export type Idioma = (typeof IDIOMAS)[number];
 /** Descarta los elementos no válidos sin perder los demás. */
 const lista = <T extends z.ZodType>(e: T) => z.unknown().optional().transform((v): z.output<T>[] => (Array.isArray(v) ? v : []).flatMap((x) => { const r = e.safeParse(x); return r.success ? [r.data] : []; }));
 
+const ancho = z.number().int().min(240).max(4000).optional().catch(undefined);
+
 /** Cada campo tiene `.catch`: un valor dañado o de otra versión vuelve al predeterminado sin perder el resto. */
 export const esquemaAjustes = z.object({
   idioma: z.enum(IDIOMAS).catch('es'),
@@ -16,6 +18,8 @@ export const esquemaAjustes = z.object({
   tema: z.string().min(1).catch('ocr-oscuro'),
   fuente: z.string().min(1).catch('Cascadia Mono, Consolas, monospace'),
   tamanoFuente: z.number().int().min(8).max(32).catch(14),
+  /** Ancho en píxeles de los paneles laterales; ausente = el inicial. */
+  anchos: z.object({ ajustes: ancho, agente: ancho, lado: ancho }).catch({}),
   /** Identificador de la shell predeterminada; null = la primera disponible. */
   shell: z.string().nullable().catch(null),
   proveedor: z.string().nullable().catch(null),
@@ -27,5 +31,6 @@ export const esquemaAjustes = z.object({
   compatibles: lista(z.object({ id: z.string().regex(/^[\w-]+$/), nombre: z.string().min(1), url: z.url({ protocol: /^https?$/ }) })),
   mcp: lista(esquemaServidorMcp),
 });
+export type NombrePanel = keyof Ajustes['anchos'];
 export type Ajustes = z.infer<typeof esquemaAjustes>;
 export const leerAjustes = (v: unknown): Ajustes => esquemaAjustes.parse(typeof v === 'object' && v ? v : {});

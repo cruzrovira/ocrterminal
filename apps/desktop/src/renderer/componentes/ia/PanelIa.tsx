@@ -1,4 +1,5 @@
 import { useEffect, useState, type KeyboardEvent } from 'react';
+import { PanelLateral } from '../PanelLateral.tsx';
 import { useTranslation } from 'react-i18next';
 import { controladorActivo } from '../../estado/controlador.ts';
 import { abrirAjustesIa, abrirConversacion, borrarConversacion, cargarProveedores, cerrarPanelIa, detener, enviar, nuevaConversacion, usarIa, verConversaciones } from '../../estado/ia.ts';
@@ -20,7 +21,7 @@ export function PanelIa() {
     if (usarIa.getState().enCurso) detener(); else cerrar();
   };
   return (
-    <aside className="agente" aria-label={t('ia.titulo')} onKeyDown={teclas}>
+    <PanelLateral nombre="agente" className="agente" aria-label={t('ia.titulo')} onKeyDown={teclas}>
       <div className="ia-cabecera">
         <h2>{t('ia.titulo')}</h2>
         <button type="button" disabled={enCurso} onClick={nuevaConversacion}>{t('ia.nueva')}</button>
@@ -44,7 +45,7 @@ export function PanelIa() {
       {permiso && <Permiso key={permiso.id} solicitud={permiso} />}
       <Compositor />
       <p className="solo-lector" role="status">{anuncio && t(anuncio.clave, { ...anuncio.datos })}</p>
-    </aside>
+    </PanelLateral>
   );
 }
 

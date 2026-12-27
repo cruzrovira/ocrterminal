@@ -200,6 +200,8 @@
     "abrir": "Abrir ajustes",
     "tema": "Tema",
     "fuente": "Fuente",
+    "fuentesMono": "Monoespaciadas (recomendadas)",
+    "fuentesOtras": "Otras",
     "tamano": "Tamaño de fuente",
     "shell": "Shell predeterminada",
     "shellAuto": "Automática"
@@ -219,6 +221,8 @@
     "elegirShell": "Elegir shell"
   },
   "panel": {
+    "ancho": "Ancho del panel",
+    "anchoAyuda": "Arrastra o usa las flechas para cambiar el ancho; doble clic para restablecerlo",
     "nombre": "Panel {{nombre}}",
     "cerrar": "Cerrar panel",
     "divisor": "Tamaño de los paneles"

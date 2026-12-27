@@ -200,6 +200,8 @@
     "abrir": "Open settings",
     "tema": "Theme",
     "fuente": "Font",
+    "fuentesMono": "Monospaced (recommended)",
+    "fuentesOtras": "Other",
     "tamano": "Font size",
     "shell": "Default shell",
     "shellAuto": "Automatic"
@@ -219,6 +221,8 @@
     "elegirShell": "Choose shell"
   },
   "panel": {
+    "ancho": "Panel width",
+    "anchoAyuda": "Drag or use the arrow keys to resize; double-click to reset",
     "nombre": "{{nombre}} pane",
     "cerrar": "Close pane",
     "divisor": "Pane size"

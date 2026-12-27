@@ -1,14 +1,13 @@
-.panel{width:330px;flex:none}
 .solo-lector{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-.agente{display:flex;flex-direction:column;width:min(440px,55%);flex:none;min-height:0;border-left:1px solid var(--linea);background:var(--superficie)}
+.agente{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--linea);background:var(--superficie)}
 .agente button,.ajustes-ia button{border:1px solid var(--linea);border-radius:5px;padding:3px 10px;background:transparent}
 .agente button:hover:not(:disabled),.ajustes-ia button:hover:not(:disabled){background:var(--realce)}
 .agente button.principal,.agente button.principal:hover:not(:disabled){background:var(--acento);border-color:var(--acento);color:rgb(var(--fondo));font-weight:600}
 .agente textarea,.agente select,.agente input,.ajustes-ia input,.ajustes-ia select,.ajustes-ia textarea{font:inherit;color:inherit;background:var(--superficie);border:1px solid var(--linea);border-radius:5px;padding:4px 8px;min-width:0}
 .agente a,.markdown a{color:var(--acento)}
-.agente pre,.markdown pre{margin:4px 0;padding:6px 8px;border:1px solid var(--linea);border-radius:5px;font:12px/18px "Cascadia Mono",Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto}
-.agente code,.markdown code{font-family:"Cascadia Mono",Consolas,monospace;font-size:12px}
+.agente pre,.markdown pre{margin:4px 0;padding:6px 8px;border:1px solid var(--linea);border-radius:5px;font:12px/18px var(--fuente);white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto}
+.agente code,.markdown code{font-family:var(--fuente);font-size:12px}
 
 .ia-cabecera{display:flex;align-items:center;gap:4px;padding:6px 8px;border-bottom:1px solid var(--linea)}
 .ia-cabecera h2{margin:0 auto 0 4px;font-size:14px}
@@ -34,7 +33,7 @@
 .ia-ruta{color:var(--tenue);font-size:12px}
 .ia-fuera{color:var(--mal);font-weight:600}
 .agente pre.ia-comando{max-height:160px}
-.ia-diff{max-height:220px;overflow:auto;border:1px solid var(--linea);border-radius:5px;font:12px/18px "Cascadia Mono",Consolas,monospace}
+.ia-diff{max-height:220px;overflow:auto;border:1px solid var(--linea);border-radius:5px;font:12px/18px var(--fuente)}
 .ia-diff>div{display:flex}
 .ia-diff .n{width:34px;flex:none;text-align:right;padding-right:6px;color:var(--tenue)}
 .ia-diff .s{width:14px;flex:none;font-weight:700;white-space:pre}
@@ -97,9 +96,9 @@
 .ajustes-ia .ia-alta{flex-direction:column;align-items:stretch}
 .panel .ajustes-ia .ia-alta label{flex-direction:column;align-items:stretch;gap:2px;margin:0}
 .ajustes-ia .ia-alta select{max-width:none}
-.ajustes-ia>textarea{width:100%;resize:vertical;font-family:"Cascadia Mono",Consolas,monospace;font-size:12px}
+.ajustes-ia>textarea{width:100%;resize:vertical;font-family:var(--fuente);font-size:12px}
 .ajustes-ia .ia-fila{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin:4px 0}
 .ajustes-ia .ia-fila input{flex:1}
 .ajustes-ia summary{cursor:pointer}
 .ia-conectado{color:var(--bien)}
-.ia-destino{font-family:"Cascadia Mono",Consolas,monospace;font-size:11px}
+.ia-destino{font-family:var(--fuente);font-size:11px}

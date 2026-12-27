@@ -168,10 +168,34 @@ test('aplica tema claro, fuente y tamaño a las terminales abiertas', async ({ p
   await expect(pagina.locator('#raiz')).toHaveCSS('background-color', 'rgba(248, 249, 251, 0.85)');
   await expect(filas(pagina)).toHaveCSS('color', 'rgb(28, 32, 41)');
   await expect(pagina.locator('.xterm-scrollable-element')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-  await pagina.getByRole('combobox', { name: /^Fuente/ }).selectOption({ label: 'Consolas' });
+  const fuente = pagina.getByRole('combobox', { name: /^Fuente/ });
+  await expect(fuente).toHaveValue('Cascadia Mono');
+  // Todas las del sistema, sin repetir y separadas por tipo.
+  await expect(fuente.locator('optgroup').first().getByText('Courier New', { exact: true })).toBeAttached();
+  for (const f of ['Arial', 'Segoe UI', 'Webdings']) await expect(fuente.locator('optgroup').last().getByText(f, { exact: true })).toBeAttached();
+  const todas = await fuente.locator('option').allTextContents(); expect(new Set(todas).size).toBe(todas.length);
+  await fuente.selectOption('Arial'); await expect(filas(pagina)).toHaveCSS('font-family', /^"?Arial/);
+  await fuente.selectOption('Consolas');
+  await expect(pagina.locator('.editor .cm-scroller')).toHaveCSS('font-family', /^"?Consolas/);
   await pagina.getByLabel('Tamaño de fuente').fill('19');
   await expect(filas(pagina)).toHaveCSS('font-size', '19px');
   await expect(filas(pagina)).toHaveCSS('font-family', /^"?Consolas/);
+});
+
+test('los paneles laterales cambian de ancho con ratón y teclado, y lo recuerdan', async ({ pagina }) => {
+  await listo(pagina); await pagina.keyboard.press('Control+,');
+  const panel = pagina.getByRole('complementary', { name: 'Ajustes' }), tirador = pagina.getByRole('separator', { name: 'Ancho del panel' });
+  const ancho = () => panel.evaluate((e) => Math.round(e.getBoundingClientRect().width)), columnas = async () => (await filas(pagina).boundingBox())!.width;
+  expect(await ancho()).toBe(330); const antes = await columnas();
+  const c = (await tirador.boundingBox())!, x = c.x + c.width / 2;
+  await pagina.mouse.move(x, 300); await pagina.mouse.down(); await pagina.mouse.move(x - 60, 300); await pagina.mouse.move(x - 120, 300); await pagina.mouse.up();
+  await expect.poll(ancho).toBe(450); await expect.poll(columnas).toBeLessThan(antes);
+  await tirador.focus(); await pagina.keyboard.press('ArrowRight'); await expect.poll(ancho).toBe(426);
+  await pagina.reload(); await listo(pagina); await pagina.keyboard.press('Control+,'); await expect.poll(ancho).toBe(426);
+  // Al máximo, la terminal conserva un ancho útil.
+  const d = (await tirador.boundingBox())!; await pagina.mouse.move(d.x + 4, 300); await pagina.mouse.down(); await pagina.mouse.move(5, 300); await pagina.mouse.up();
+  await expect.poll(() => pagina.locator('.espacio').evaluate((e) => Math.round(e.getBoundingClientRect().width))).toBe(200);
+  await tirador.dblclick(); await expect.poll(ancho).toBe(330);
 });
 
 test.describe('en inglés', () => {

@@ -1,3 +1,4 @@
+import { PanelLateral } from '../PanelLateral.tsx';
 import { useTranslation } from 'react-i18next';
 import '../../estilos-productividad.css';
 import { pestanaActual, usarEspacio } from '../../estado/espacio.ts';
@@ -14,13 +15,13 @@ export function Productividad() {
   return (
     <>
       {lado && (
-        <aside className="lado" aria-label={t(`${lado === 'workflows' ? 'workflow' : 'notebook'}.titulo`)} onKeyDown={(e) => { if (e.key === 'Escape') cerrarLado(); }}>
+        <PanelLateral nombre="lado" className="lado" aria-label={t(`${lado === 'workflows' ? 'workflow' : 'notebook'}.titulo`)} onKeyDown={(e) => { if (e.key === 'Escape') cerrarLado(); }}>
           <header>
             <h2>{t(`${lado === 'workflows' ? 'workflow' : 'notebook'}.titulo`)}</h2>
             <button aria-label={t('paleta.cerrarPanel')} title={t('paleta.cerrarPanel')} onClick={cerrarLado}>✕</button>
           </header>
           {lado === 'workflows' ? <Workflows /> : <Notebooks />}
-        </aside>
+        </PanelLateral>
       )}
       {pendiente !== undefined && (
         <div className="pendiente" role="status">
