@@ -211,7 +211,10 @@
     "fuentesOtras": "Other",
     "tamano": "Font size",
     "shell": "Default shell",
-    "shellAuto": "Automatic"
+    "shellAuto": "Automatic",
+    "restaurar": "Restore tabs on startup",
+    "avisar": "Notify when long commands finish",
+    "versiones": "Notify about new versions"
   },
   "tema": {
     "oscuro": "OCR dark",
@@ -348,5 +351,17 @@
     "texto": "Notebook text in Markdown",
     "borrarDe": "Delete {{nombre}}",
     "errorGuardar": "Could not save. The text is still here; edit it to try again."
+  },
+  "aviso": {
+    "correcto": "Command finished",
+    "error": "Command finished with an error ({{codigo}})",
+    "segundos": "Took {{s}} s",
+    "minutos": "Took {{m}} min {{s}} s",
+    "horas": "Took {{h}} h {{m}} min"
+  },
+  "version": {
+    "nueva": "A new version is available: {{version}}",
+    "descargar": "View downloads",
+    "omitir": "Skip this version"
   }
 }

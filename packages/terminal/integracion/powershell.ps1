@@ -1,4 +1,5 @@
 # Integración de shell para PowerShell 5.1 y 7. Emite OSC 6973;<secreto>;<marca>[;<valor>]
+#   S admite preguntar la fila · R fila del cursor (respuesta)
 #   P cwd en base64 · A inicio del prompt · B fin del prompt · E comando en base64 · C inicio de la salida · D código
 $global:__ocr = @{
     Secreto = $env:OCR_SECRETO; Prompt = $function:prompt; Leer = $function:PSConsoleHostReadLine
@@ -11,6 +12,11 @@ Set-PSReadLineKeyHandler -Chord 'Alt+Enter' -Function AddLine -ErrorAction Silen
 
 function global:__ocr_marca([string]$m) { "$([char]27)]6973;$($global:__ocr.Secreto);$m$([char]7)" }
 function global:__ocr_b64([string]$t) { [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($t)) }
+
+# Al cambiar de tamaño, la terminal y ConPTY pueden contar filas distintas y PowerShell escribiría encima de otra línea.
+# ocrterminal pulsa esta combinación para preguntar en qué fila está el cursor y alinearse.
+Set-PSReadLineKeyHandler -Chord 'Ctrl+Alt+Shift+F12' -ScriptBlock { [Console]::Write((__ocr_marca "R;$([Console]::CursorTop - [Console]::WindowTop)")) } -ErrorAction SilentlyContinue
+if ($?) { [Console]::Write((__ocr_marca 'S')) }
 
 function global:prompt {
     $bien = $?                       # debe ser la primera instrucción

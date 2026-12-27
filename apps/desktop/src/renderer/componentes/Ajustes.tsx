@@ -59,6 +59,15 @@ export function Ajustes() {
       <label>{t('ajustes.desenfoque')}
         <input type="checkbox" checked={a.desenfoque} onChange={(e) => void guardar({ desenfoque: e.target.checked })} />
       </label>
+      <label>{t('ajustes.restaurar')}
+        <input type="checkbox" checked={a.restaurarPestanas} onChange={(e) => void guardar({ restaurarPestanas: e.target.checked })} />
+      </label>
+      <label>{t('ajustes.avisar')}
+        <input type="checkbox" checked={a.avisarComandos} onChange={(e) => void guardar({ avisarComandos: e.target.checked })} />
+      </label>
+      <label>{t('ajustes.versiones')}
+        <input type="checkbox" checked={a.buscarVersiones} onChange={(e) => void guardar({ buscarVersiones: e.target.checked })} />
+      </label>
       <AjustesIa />
     </PanelLateral>
   );

@@ -10,6 +10,9 @@ const suscribir = (canal: string) => (f: (...a: never[]) => void) => {
 };
 const api: ApiOcr = {
   ajustes: { leer: pedir('ajustes:leer'), guardar: pedir('ajustes:guardar'), alCambiar: suscribir('ajustes:cambio') },
+  espacio: { leer: pedir('espacio:leer'), guardar: enviar('espacio:guardar') },
+  avisos: { comandoTerminado: enviar('avisos:comando'), alPulsar: suscribir('avisos:pulsado') },
+  version: { nueva: pedir('version:nueva'), abrir: enviar('version:abrir') },
   terminal: {
     shells: pedir('terminal:shells'), crear: pedir('terminal:crear'), escribir: enviar('terminal:escribir'), redimensionar: enviar('terminal:tam'),
     confirmar: enviar('terminal:confirmar'), cerrar: enviar('terminal:cerrar'), alRecibir: suscribir('terminal:datos'), alTerminar: suscribir('terminal:fin'),

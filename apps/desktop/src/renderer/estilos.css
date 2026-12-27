@@ -26,6 +26,11 @@ button:disabled{cursor:default;opacity:.5}
 .menu-shells [role=menuitem]{padding:6px 10px;text-align:left;border-radius:4px;white-space:nowrap}
 .pestanas:has([role=menu]){z-index:20}
 
+.aviso-version{display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--superficie);border-bottom:1px solid var(--linea)}
+.aviso-version span{flex:1;min-width:0}
+.aviso-version button{padding:3px 10px;border:1px solid var(--linea);border-radius:5px;background:none;white-space:nowrap}
+.aviso-version button:hover{background:var(--realce)}
+.aviso-version button.principal,.aviso-version button.principal:hover{background:var(--acento);border-color:var(--acento);color:rgb(var(--fondo));font-weight:600}
 main{position:relative;flex:1;min-height:0;display:flex}
 .espacio{position:relative;flex:1;min-width:200px}
 .vista{position:absolute;inset:0}

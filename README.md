@@ -36,8 +36,15 @@ La terminal funciona sin IA. Para usar el agente, abre **Ajustes** (⚙) y elige
 
 ### Actualizar o desinstalar
 
-- **Actualizar:** descarga la versión nueva e instálala encima (o sustituye el `.exe` de la portable). Se conservan tus ajustes e historial. No hay actualizaciones automáticas.
+- **Actualizar:** descarga la versión nueva e instálala encima (o sustituye el `.exe` de la portable). Se conservan tus ajustes e historial. El programa avisa cuando hay una versión nueva, pero no la instala: una vez al día, como mucho, pregunta a GitHub cuál es la última, sin enviar datos tuyos. Puedes desactivarlo en Ajustes.
 - **Desinstalar:** desde **Configuración → Aplicaciones**. Tus datos quedan en `%APPDATA%\ocrterminal`; borra esa carpeta si no los quieres.
+
+## Uso diario
+
+- **Pestañas:** al abrir, recuperas las pestañas, divisiones y carpetas de la última vez. Los programas que estaban en marcha no se reinician; las pestañas de un servidor SSH vuelven a conectarse.
+- **Comandos largos:** si un comando tarda 10 segundos o más y estás en otra ventana, Windows te avisa de si terminó bien o con error. Pulsa el aviso para ir a su pestaña.
+
+Las dos cosas se pueden desactivar en Ajustes.
 
 ## Atajos
 

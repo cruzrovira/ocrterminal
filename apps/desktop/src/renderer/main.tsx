@@ -5,6 +5,7 @@ import '@xterm/xterm/css/xterm.css';
 import './estilos.css';
 import { App } from './App.tsx';
 import { usarAjustes } from './estado/ajustes.ts';
+import { guardarAlCambiar, irAPanel, restaurarEspacio } from './estado/espacio.ts';
 import { aplicarTema, temaDe } from './estado/temas.ts';
 
 const inicial = await window.ocr.ajustes.leer();
@@ -20,4 +21,8 @@ const aplicar = (a: typeof inicial) => {
 };
 aplicar(inicial);
 window.ocr.ajustes.alCambiar(aplicar);
+const guardado = await window.ocr.espacio.leer();
+if (guardado) restaurarEspacio(guardado);
+guardarAlCambiar((f) => usarAjustes.subscribe((a, antes) => { if (a.restaurarPestanas && !antes.restaurarPestanas) f(); }));
+window.ocr.avisos.alPulsar(irAPanel);
 createRoot(document.getElementById('raiz')!).render(<I18nextProvider i18n={traductor}><App /></I18nextProvider>);

@@ -211,7 +211,10 @@
     "fuentesOtras": "Otras",
     "tamano": "Tamaño de fuente",
     "shell": "Shell predeterminada",
-    "shellAuto": "Automática"
+    "shellAuto": "Automática",
+    "restaurar": "Recuperar pestañas al abrir",
+    "avisar": "Avisar al terminar comandos largos",
+    "versiones": "Avisar de versiones nuevas"
   },
   "tema": {
     "oscuro": "OCR oscuro",
@@ -348,5 +351,17 @@
     "texto": "Texto del notebook en Markdown",
     "borrarDe": "Borrar {{nombre}}",
     "errorGuardar": "No se pudo guardar. El texto sigue aquí; vuelve a intentarlo editándolo."
+  },
+  "aviso": {
+    "correcto": "Comando terminado",
+    "error": "Comando terminado con error ({{codigo}})",
+    "segundos": "Tardó {{s}} s",
+    "minutos": "Tardó {{m}} min {{s}} s",
+    "horas": "Tardó {{h}} h {{m}} min"
+  },
+  "version": {
+    "nueva": "Hay una versión nueva: {{version}}",
+    "descargar": "Ver descargas",
+    "omitir": "Omitir esta versión"
   }
 }

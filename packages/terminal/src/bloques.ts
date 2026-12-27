@@ -10,6 +10,16 @@ export function teclasDe(comando: string, tipo: TipoShell | null, pegadoEntreCor
   return pegadoEntreCorchetes ? `\x1b[200~${lineas}\x1b[201~\r` : `${lineas}\r`;
 }
 
+/** Ctrl+Alt+Mayús+F12: la integración de PowerShell contesta con la marca R. */
+export const PREGUNTAR_FILA = '\x1b[24;8~';
+/** Lleva el cursor a la fila en la que lo cree la shell, desplazando el contenido con él. */
+export function alinear(cursor: { cursorY: number; cursorX: number }, filaShell: number, filas: number): string {
+  const d = cursor.cursorY - filaShell;
+  if (!d || !Number.isInteger(filaShell) || filaShell < 0 || filaShell >= filas) return '';
+  // Lo que sobra por arriba pasa al desplazamiento; si falta, se abren líneas vacías.
+  return `${d > 0 ? `\x1b[${filas};1H${'\n'.repeat(d)}` : `\x1b[H\x1b[${-d}L`}\x1b[${filaShell + 1};${cursor.cursorX + 1}H`;
+}
+
 /** Bloque con su posición en el búfer de xterm. */
 export interface BloqueVivo extends Bloque { marcaInicio?: IMarker; marcaCuerpo?: IMarker; marcaFin?: IMarker; finX: number }
 
@@ -23,6 +33,8 @@ export class Bloques {
   cwd: string | null = null;
   /** La shell espera un comando. */
   enPrompt = false;
+  /** La shell sabe responder en qué fila está su cursor (ver PREGUNTAR_FILA). */
+  sincroniza = false;
   private actual: BloqueVivo | null = null;
   private prompt: IMarker | undefined;
   private finPrompt: { marca: IMarker | undefined; x: number } | undefined;
@@ -32,7 +44,7 @@ export class Bloques {
   constructor(
     private readonly term: Pick<Terminal, 'buffer' | 'parser' | 'registerMarker'>,
     private readonly secreto: string,
-    private readonly avisos: { alCambiar?: () => void; alTerminar?: (b: BloqueVivo) => void } = {},
+    private readonly avisos: { alCambiar?: () => void; alTerminar?: (b: BloqueVivo) => void; alSaberFila?: (fila: number) => void } = {},
     private readonly maximo = 2000,
   ) {
     term.parser.registerOscHandler(6973, (datos) => {
@@ -49,7 +61,9 @@ export class Bloques {
   }
 
   private marca(tipo: string, valor: string, numero?: string) {
-    if (tipo === 'P') this.cwd = texto(valor);
+    if (tipo === 'S') this.sincroniza = true;
+    else if (tipo === 'R') this.avisos.alSaberFila?.(Number(valor));
+    else if (tipo === 'P') this.cwd = texto(valor);
     else if (tipo === 'A') { this.prompt?.dispose(); this.prompt = this.term.registerMarker(0); }
     else if (tipo === 'B') {
       this.enPrompt = true;

@@ -1,12 +1,14 @@
-import { app, BrowserWindow, clipboard, ipcMain, Menu, safeStorage, shell, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron';
+import { app, BrowserWindow, clipboard, ipcMain, Menu, net, Notification, safeStorage, shell, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron';
 import path from 'node:path';
-import { ErrorIa, errorATexto, esquemaServidorMcp, type Ajustes, type Bloque, type DatosWorkflow, type Envio, type NuevaSesion, type ProveedorId, type RespuestaPermiso, type ServidorMcp } from '@ocr/contracts';
+import { ErrorIa, errorATexto, esquemaServidorMcp, type Ajustes, type Bloque, type ComandoTerminado, type DatosWorkflow, type Envio, type NuevaSesion, type ProveedorId, type RespuestaPermiso, type ServidorMcp } from '@ocr/contracts';
 import { crearTraductor } from '@ocr/i18n';
 import { prepararIntegracion } from '@ocr/terminal/nodo';
 import { AlmacenAjustes } from './ajustes.ts';
+import { textoAviso } from './avisos.ts';
 import { Biblioteca } from './biblioteca.ts';
 import { completar } from './completar.ts';
 import { CuentaChatGPT } from './ia/chatgpt.ts';
+import { AlmacenEspacio } from './espacio.ts';
 import { Conversaciones } from './ia/conversaciones.ts';
 import { Credenciales } from './ia/credenciales.ts';
 import { ServiciosMcp } from './ia/mcp.ts';
@@ -14,6 +16,7 @@ import { ServicioIa } from './ia/servicio.ts';
 import { abrirBase, Historial } from './historial.ts';
 import { datosPortables } from './portable.ts';
 import { Sesiones } from './sesiones.ts';
+import { PAGINA_VERSIONES, Versiones } from './versiones.ts';
 
 // Las pruebas y la versión portable usan una carpeta de datos propia.
 const datosPropios = datosPortables(process.env), carpetaDatos = process.env.OCR_DATOS ?? datosPropios;
@@ -34,6 +37,7 @@ void app.whenReady().then(() => {
   const datos = app.getPath('userData'), integracion = path.join(datos, 'integracion');
   prepararIntegracion(integracion);
   const ajustes = new AlmacenAjustes(path.join(datos, 'ajustes.json'));
+  const espacio = new AlmacenEspacio(path.join(datos, 'espacio.json'), () => ajustes.leer().restaurarPestanas);
   const base = abrirBase(path.join(datos, 'ocrterminal.db')), historial = new Historial(base);
   const sesiones = new Sesiones(integracion);
 
@@ -42,7 +46,8 @@ void app.whenReady().then(() => {
     webPreferences: { preload: path.join(import.meta.dirname, '../preload/index.cjs'), sandbox: true, contextIsolation: true, nodeIntegration: false },
   });
   aplicarFondo(win, ajustes.leer().desenfoque);
-  app.on('second-instance', () => { if (win.isMinimized()) win.restore(); win.show(); win.focus(); });
+  const traer = () => { if (win.isDestroyed()) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); };
+  app.on('second-instance', traer);
   win.once('ready-to-show', () => (process.env.OCR_DATOS ? win.showInactive() : win.show()));
 
   // Solo se atiende al marco principal de nuestra ventana.
@@ -54,11 +59,36 @@ void app.whenReady().then(() => {
   const guardarAjustes = (c: Partial<Ajustes>) => {
     const antes = ajustes.leer(), nuevos = ajustes.guardar(c);
     if (antes.desenfoque !== nuevos.desenfoque) aplicarFondo(win, nuevos.desenfoque);
+    if (antes.restaurarPestanas && !nuevos.restaurarPestanas) espacio.olvidar();
     win.webContents.send('ajustes:cambio', nuevos);
     return nuevos;
   };
   // Los servidores MCP ejecutan programas: solo se cambian por su propio canal.
   responder('ajustes:guardar', ({ mcp: _mcp, ...c }: Partial<Ajustes>) => guardarAjustes(c));
+  responder('espacio:leer', () => espacio.leer());
+  escuchar('espacio:guardar', (e: unknown) => espacio.guardar(e));
+
+  // Se guarda la referencia: si se libera, Windows deja de avisar de la pulsación.
+  const notificaciones = new Set<Notification>();
+  escuchar('avisos:comando', (c: ComandoTerminado) => {
+    if (!ajustes.leer().avisarComandos || win.isFocused()) return;
+    const texto = textoAviso(c, crearTraductor(ajustes.leer().idioma).t);
+    if (!texto) return;
+    // El parpadeo también sirve donde Windows no muestra notificaciones (versión portable o «No molestar»).
+    win.flashFrame(true);
+    const n = new Notification(texto), quitar = () => notificaciones.delete(n);
+    notificaciones.add(n);
+    n.on('click', () => { quitar(); traer(); if (!win.isDestroyed()) win.webContents.send('avisos:pulsado', c.panel); });
+    n.on('close', quitar); n.on('failed', quitar);
+    n.show();
+  });
+  win.on('focus', () => win.flashFrame(false));
+
+  // Ni en desarrollo ni en las pruebas se consulta GitHub.
+  const servidorVersiones = process.env.OCR_VERSIONES, consultar = !!servidorVersiones || (app.isPackaged && !process.env.OCR_DATOS);
+  const versiones = new Versiones({ actual: app.getVersion(), archivo: path.join(datos, 'version.json'), url: servidorVersiones, pedir: (url, o) => net.fetch(url, o) });
+  responder('version:nueva', () => (consultar && ajustes.leer().buscarVersiones ? versiones.nueva() : null));
+  escuchar('version:abrir', () => void shell.openExternal(`${PAGINA_VERSIONES}/latest`));
   responder('terminal:shells', () => sesiones.shells());
   responder('terminal:crear', (o: NuevaSesion) => sesiones.crear(win.webContents, o, ajustes.leer().shell));
   escuchar('terminal:escribir', (id: string, d: string) => sesiones.escribir(id, d));

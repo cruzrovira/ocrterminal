@@ -9,6 +9,11 @@ Los programas no están firmados, así que Windows mostrará un aviso. Las [inst
 
 ## Novedades
 
-- Conectar la IA es más fácil: las cuentas de ChatGPT y Claude Code aparecen primero, también en el panel del agente. En las páginas de OpenAI y Anthropic puedes entrar con tu cuenta de Google.
+- Al abrir el programa recuperas las pestañas, divisiones y carpetas de la última vez.
+- Windows te avisa cuando termina un comando largo y estás en otra ventana, con el resultado.
+- El programa avisa cuando hay una versión nueva. No la instala: enlaza a la descarga.
+- Corregido: en PowerShell, tras cambiar el ancho de la terminal, el cursor podía quedar en otra línea y el texto escribirse encima de lo anterior.
+
+Las tres primeras se pueden desactivar en Ajustes.
 
 Las conexiones de IA se han probado con servicios simulados, todavía no con cuentas reales de cada proveedor.

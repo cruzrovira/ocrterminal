@@ -1,6 +1,6 @@
 import xterm from '@xterm/headless';
 import { expect, test, vi } from 'vitest';
-import { aBloque, Bloques, teclasDe } from '../src/bloques.ts';
+import { aBloque, alinear, Bloques, teclasDe } from '../src/bloques.ts';
 
 const b64 = (t: string) => Buffer.from(t).toString('base64');
 const m = (x: string, s = 'ok') => `\x1b]6973;${s};${x}\x07`;
@@ -45,3 +45,15 @@ test('un comando en curso no tiene código', async () => {
   expect(b.lista[0]!.codigo).toBeNull(); expect(b.enPrompt).toBe(false);
 });
 test('un comando guardado no puede enviar secuencias de control', () => { expect(teclasDe('echo\x1b]0;x\x07\x03 a\n', 'bash', true)).toBe('echo]0;x a\r'); });
+test.each([[8, 5], [2, 6], [0, 9], [9, 0]])('alinea el cursor de la fila %i a la %i sin perder líneas', async (de, a) => {
+  const { escribir, term } = montar();
+  await escribir(Array.from({ length: de + 1 }, (_, i) => `l${i}`).join('\r\n'));
+  await escribir(alinear(term.buffer.active, a, 10));
+  const buf = term.buffer.active, texto = (y: number) => buf.getLine(y)?.translateToString(true);
+  expect([buf.cursorY, buf.cursorX]).toEqual([a, 2]);
+  expect(texto(buf.baseY + a)).toBe(`l${de}`);
+  expect(Array.from({ length: buf.length }, (_, y) => texto(y)).filter(Boolean)).toEqual(Array.from({ length: de + 1 }, (_, i) => `l${i}`));
+});
+test('no mueve nada si ya coincide o la respuesta no es válida', () => {
+  for (const f of [4, NaN, -1, 10]) expect(alinear({ cursorY: 4, cursorX: 0 }, f, 10)).toBe('');
+});

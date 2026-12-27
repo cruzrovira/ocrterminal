@@ -22,6 +22,13 @@ export const esquemaAjustes = z.object({
   anchos: z.object({ ajustes: ancho, agente: ancho, lado: ancho }).catch({}),
   /** Identificador de la shell predeterminada; null = la primera disponible. */
   shell: z.string().nullable().catch(null),
+  /** Volver a abrir las pestañas, divisiones y carpetas de la última vez. */
+  restaurarPestanas: z.boolean().catch(true),
+  /** Notificación de Windows al terminar un comando largo con la ventana en segundo plano. */
+  avisarComandos: z.boolean().catch(true),
+  buscarVersiones: z.boolean().catch(true),
+  /** Versión de la que el usuario no quiere más avisos. */
+  versionOmitida: z.string().nullable().catch(null),
   proveedor: z.string().nullable().catch(null),
   modelo: z.string().nullable().catch(null),
   permisos: z.unknown().optional().transform((v) => esquemaPermisos.parse(typeof v === 'object' && v ? v : {})),

@@ -1,5 +1,5 @@
-import { aBloque, Bloques, teclasDe, type BloqueVivo } from '@ocr/terminal/bloques';
-import type { TipoShell } from '@ocr/contracts';
+import { aBloque, alinear, Bloques, PREGUNTAR_FILA, teclasDe, type BloqueVivo } from '@ocr/terminal/bloques';
+import { duracionLarga, type TipoShell } from '@ocr/contracts';
 import { FitAddon } from '@xterm/addon-fit';
 import { SearchAddon } from '@xterm/addon-search';
 import { WebLinksAddon } from '@xterm/addon-web-links';
@@ -33,6 +33,9 @@ export class Controlador {
   private tipo: TipoShell | null = null;
   private vivo = true;
   private cuadro = 0;
+  /** Hubo un cambio de tamaño desde la última vez que se comparó la fila con la shell. */
+  private desalineada = false;
+  private espera: ReturnType<typeof setTimeout> | undefined;
   private enPrompt = false;
   /** El usuario está escribiendo en el prompt de la propia terminal: no se le quita el foco. */
   private tecleado = false;
@@ -80,7 +83,7 @@ export class Controlador {
       const i = usarEspacio.getState().paneles[panel];
       return !(e.key === 'Tab' && !e.ctrlKey && !e.altKey && i?.enPrompt && !i.alterna);
     });
-    term.onResize(({ cols, rows }) => { if (this.sesion) window.ocr.terminal.redimensionar(this.sesion, cols, rows); });
+    term.onResize(({ cols, rows }) => { if (this.sesion) window.ocr.terminal.redimensionar(this.sesion, cols, rows); this.desalineada = true; this.alinearPronto(); });
     const observador = new ResizeObserver(() => this.ajustar());
     observador.observe(cajas.lienzo);
     const delEditor = new ResizeObserver(() => this.desplazar());
@@ -92,7 +95,10 @@ export class Controlador {
       this.sesion = s.id; this.tipo = s.shell.tipo;
       actualizarPanel(panel, { shell: s.shell.nombre, shellId: s.shell.id, tipo: s.shell.tipo });
       this.editor.usarShell(s.shell.tipo);
-      this.bloques = new Bloques(term, s.secreto, { alCambiar: () => this.alCambiar(), alTerminar: (b) => void window.ocr.historial.guardar(aBloque(b)) });
+      this.bloques = new Bloques(term, s.secreto, { alCambiar: () => this.alCambiar(), alSaberFila: (fila) => term.write(alinear(term.buffer.active, fila, term.rows)), alTerminar: (b) => {
+        void window.ocr.historial.guardar(aBloque(b));
+        if (duracionLarga(b.ms)) window.ocr.avisos.comandoTerminado({ panel, comando: b.comando, codigo: b.codigo!, ms: b.ms });
+      } });
       for (const [i, d] of antes.splice(0)) if (i === this.sesion) recibir(d);
       window.ocr.terminal.redimensionar(s.id, term.cols, term.rows);
     }, () => actualizarPanel(panel, { fin: 'sinShell' }));
@@ -105,6 +111,7 @@ export class Controlador {
     const b = this.bloques!, ultimo = b.lista.at(-1);
     actualizarPanel(this.panel, { cwd: b.cwd, comando: ultimo?.codigo === null ? ultimo.comando : null, enPrompt: b.enPrompt });
     this.cambiarPrompt(b.enPrompt);
+    if (b.enPrompt && this.desalineada) this.alinearPronto();
     this.pintar();
   }
 
@@ -125,6 +132,16 @@ export class Controlador {
     // Tampoco se interrumpe la búsqueda ni el historial.
     if (ajeno || foco?.closest('.flotante')) return;
     if (this.enPrompt && this.term.buffer.active.type !== 'alternate') this.editor.enfocar(); else this.term.focus();
+  }
+
+  /** Pregunta la fila a la shell cuando el tamaño deja de cambiar. Con un programa en curso, espera al siguiente prompt. */
+  private alinearPronto() {
+    clearTimeout(this.espera);
+    this.espera = setTimeout(() => {
+      if (!this.vivo || !this.desalineada || !this.enPrompt || this.term.buffer.active.type === 'alternate') return;
+      this.desalineada = false;
+      if (this.bloques?.sincroniza) this.escribir(PREGUNTAR_FILA);
+    }, 120);
   }
 
   escribir(datos: string) { if (this.sesion) window.ocr.terminal.escribir(this.sesion, datos); }
@@ -229,6 +246,7 @@ export class Controlador {
 
   destruir() {
     this.vivo = false;
+    clearTimeout(this.espera);
     controladores.delete(this.panel);
     this.quitar.forEach((q) => q());
     cancelAnimationFrame(this.cuadro);

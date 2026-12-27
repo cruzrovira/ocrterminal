@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Ajustes } from './componentes/Ajustes.tsx';
+import { AvisoVersion } from './componentes/AvisoVersion.tsx';
 import { Espacio } from './componentes/Espacio.tsx';
 import { PanelIa } from './componentes/ia/PanelIa.tsx';
 import { Pestanas } from './componentes/Pestanas.tsx';
@@ -28,6 +29,7 @@ export function App() {
           <button aria-label={t('ventana.cerrar')} onClick={() => window.ocr.ventana('cerrar')}>✕</button>
         </span>
       </header>
+      <AvisoVersion />
       <main><Espacio /><Productividad />{ia && <PanelIa />}{ajustes && <Ajustes />}</main>
     </>
   );

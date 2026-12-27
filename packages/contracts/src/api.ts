@@ -1,4 +1,6 @@
 import type { Ajustes } from './ajustes.ts';
+import type { ComandoTerminado } from './avisos.ts';
+import type { EspacioGuardado } from './espacio.ts';
 import type { Conversacion, Envio, EstadoProveedor, EventoAgente, Modelo, ProveedorId, RespuestaPermiso, ResumenConversacion } from './ia.ts';
 import type { Completado, DatosWorkflow, Notebook, ResumenNotebook, Workflow } from './productividad.ts';
 import type { ServidorMcp, Skill } from './mcp.ts';
@@ -13,6 +15,23 @@ export interface ApiOcr {
     leer(): Promise<Ajustes>;
     guardar(cambios: Partial<Ajustes>): Promise<Ajustes>;
     alCambiar(f: (a: Ajustes) => void): Quitar;
+  };
+  espacio: {
+    /** Pestañas de la última vez; null si no hay o el ajuste está desactivado. */
+    leer(): Promise<EspacioGuardado | null>;
+    guardar(e: EspacioGuardado): void;
+  };
+  avisos: {
+    /** Muestra una notificación si el comando fue largo y la ventana no está en primer plano. */
+    comandoTerminado(c: ComandoTerminado): void;
+    /** El usuario pulsó la notificación de un comando de ese panel. */
+    alPulsar(f: (panel: number) => void): Quitar;
+  };
+  version: {
+    /** Versión posterior a la instalada, si la hay. Consulta GitHub como mucho una vez al día. */
+    nueva(): Promise<string | null>;
+    /** Abre la página de descargas en el navegador. */
+    abrir(): void;
   };
   terminal: {
     shells(): Promise<Shell[]>;

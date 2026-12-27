@@ -1,7 +1,9 @@
 import type { TipoShell } from '@ocr/contracts';
 import type { BloqueVivo } from '@ocr/terminal/bloques';
+import type { EspacioGuardado } from '@ocr/contracts';
 import { create } from 'zustand';
 import { dividir, hojas, quitar, redimensionar, type Direccion, type Nodo } from './disposicion.ts';
+import { aGuardado, desdeGuardado } from './guardado.ts';
 
 export interface Pestana { id: number; arbol: Nodo; activo: number }
 /** Con qué se abre la sesión de un panel. */
@@ -88,6 +90,30 @@ export function rotarPanel(paso: number) {
   activarPanel(h[(h.indexOf(p.activo) + paso + h.length) % h.length]!);
 }
 export const moverDivisor = (pestana: number, division: number, razon: number) => cambiarPestana(pestana, (p) => ({ ...p, arbol: redimensionar(p.arbol, division, razon) }));
+
+/** Lleva a un panel aunque esté en otra pestaña. */
+export function irAPanel(panel: number) {
+  const p = leer().pestanas.find((x) => hojas(x.arbol).includes(panel));
+  if (p) { elegirPestana(p.id); activarPanel(panel); }
+}
+
+/** Antes de dibujar la interfaz: vuelve a las pestañas de la última vez. */
+export const restaurarEspacio = (g: EspacioGuardado) => poner(desdeGuardado(g, () => siguiente++));
+
+/** Guarda las pestañas al cambiar, sin esperar al cierre: así tampoco se pierden si Windows se apaga. */
+export function guardarAlCambiar(suscribirAjustes: (f: () => void) => void) {
+  let ultimo = '', espera: ReturnType<typeof setTimeout> | undefined;
+  const guardar = () => {
+    clearTimeout(espera); espera = undefined;
+    const g = aGuardado(leer()), texto = JSON.stringify(g);
+    if (texto !== ultimo) { ultimo = texto; window.ocr.espacio.guardar(g); }
+  };
+  // El estado cambia con cada línea que se dibuja; se compara como mucho unas pocas veces por segundo.
+  usarEspacio.subscribe(() => { espera ??= setTimeout(guardar, 300); });
+  // Al volver a activar el ajuste hay que guardarlo aunque nada haya cambiado.
+  suscribirAjustes(() => { ultimo = ''; espera ??= setTimeout(guardar, 300); });
+  window.addEventListener('beforeunload', guardar);
+}
 
 /** Nombre corto de una pestaña: el comando en curso o la carpeta actual. */
 export function tituloDe(info: InfoPanel | undefined): string {
