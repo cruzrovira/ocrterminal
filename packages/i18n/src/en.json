@@ -239,7 +239,8 @@
   },
   "editor": {
     "etiqueta": "Command",
-    "ayuda": "Type a command · Shift+Enter adds a line"
+    "ayuda": "Type a command · Shift+Enter adds a line",
+    "carpeta": "Current folder: {{ruta}}"
   },
   "busqueda": {
     "etiqueta": "Search in terminal",

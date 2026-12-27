@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Controlador, controladores } from '../estado/controlador.ts';
 import type { Caja } from '../estado/disposicion.ts';
-import { activarPanel, actualizarPanel, cerrarPanel, INFO_INICIAL, usarEspacio } from '../estado/espacio.ts';
+import { activarPanel, actualizarPanel, cerrarPanel, INFO_INICIAL, nombreCarpeta, usarEspacio } from '../estado/espacio.ts';
 import { Bloques } from './Bloques.tsx';
 import { Busqueda } from './Busqueda.tsx';
 import { Historial } from './Historial.tsx';
@@ -42,7 +42,17 @@ export function Panel({ id, caja, activo, varios }: { id: number; caja: Caja; ac
           <Bloques panel={id} />
         </div>
       </div>
-      <div className="hueco-editor"><div ref={editor} className="editor oculto" /></div>
+      <div className="hueco-editor"><div ref={editor} className="editor oculto">
+        {/* CodeMirror se añade debajo; esta fila está siempre para que React no toque lo que no es suyo. */}
+        <div className="carpeta">
+          {info.cwd && (
+            <span title={info.cwd} role="img" aria-label={t('editor.carpeta', { ruta: info.cwd })}>
+              <svg viewBox="0 0 16 16" aria-hidden><path d="M1.75 4.25c0-.83.67-1.5 1.5-1.5h2.9l1.6 1.75h5c.83 0 1.5.67 1.5 1.5v5.75c0 .83-.67 1.5-1.5 1.5h-9.5c-.83 0-1.5-.67-1.5-1.5z" /></svg>
+              <span>{nombreCarpeta(info.cwd)}</span>
+            </span>
+          )}
+        </div>
+      </div></div>
       {info.buscando && <Busqueda panel={id} />}
       {info.historial && <Historial panel={id} />}
       {info.fin !== null && <p role="status" className="aviso">{info.fin === 'sinShell' ? t('terminal.sinShell') : t('terminal.terminada', { codigo: info.fin })}</p>}

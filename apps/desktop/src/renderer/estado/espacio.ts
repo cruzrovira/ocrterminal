@@ -115,8 +115,11 @@ export function guardarAlCambiar(suscribirAjustes: (f: () => void) => void) {
   window.addEventListener('beforeunload', guardar);
 }
 
+/** Última parte de la ruta; en la raíz, la unidad o «/». */
+export const nombreCarpeta = (ruta: string) => ruta.split(/[\\/]/).filter(Boolean).at(-1) ?? ruta;
+
 /** Nombre corto de una pestaña: el comando en curso o la carpeta actual. */
 export function tituloDe(info: InfoPanel | undefined): string {
   if (!info) return '';
-  return info.comando?.split('\n')[0] || info.cwd?.split(/[\\/]/).filter(Boolean).at(-1) || info.cwd || info.shell;
+  return info.comando?.split('\n')[0] || (info.cwd && nombreCarpeta(info.cwd)) || info.shell;
 }

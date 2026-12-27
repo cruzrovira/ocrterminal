@@ -239,7 +239,8 @@
   },
   "editor": {
     "etiqueta": "Comando",
-    "ayuda": "Escribe un comando · Mayús+Intro añade una línea"
+    "ayuda": "Escribe un comando · Mayús+Intro añade una línea",
+    "carpeta": "Carpeta actual: {{ruta}}"
   },
   "busqueda": {
     "etiqueta": "Buscar en la terminal",

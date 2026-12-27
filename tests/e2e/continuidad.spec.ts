@@ -142,3 +142,20 @@ test('las acciones de un bloque caben en un panel estrecho', async ({ pagina }) 
   await pagina.screenshot({ path: 'test-results/estrecho.png' });
   await bloque.getByRole('button', { name: 'Copiar comando' }).click(); await expect(bloque.getByRole('button', { name: 'Copiado' })).toBeVisible();
 });
+
+for (const shell of ['pwsh', 'bash']) test.describe(`carpeta en ${shell}`, () => {
+  test.use({ ajustes: { shell } });
+  test('la carpeta actual se ve sobre el editor y cambia con cd', async ({ pagina, datos }) => {
+    const destino = path.join(datos, 'Mis notas'), carpetaActual = panel(pagina).locator('.carpeta'); mkdirSync(destino);
+    await enEditor(pagina, `cd '${destino}'`);
+    await expect(carpetaActual).toHaveText('Mis notas', { timeout: 20000 });
+    await expect(panel(pagina).getByRole('img', { name: /^Carpeta actual: .*Mis notas$/ })).toBeVisible();
+    // Con muchas líneas el editor se desplaza y la carpeta sigue a la vista.
+    await editor(pagina).click(); for (let i = 0; i < 14; i++) await pagina.keyboard.press('Shift+Enter');
+    await expect(carpetaActual).toBeInViewport({ ratio: 1 });
+    await pagina.keyboard.press('Control+a'); await pagina.keyboard.press('Delete');
+    await pagina.screenshot({ path: `test-results/carpeta-${shell}.png` });
+    await enEditor(pagina, 'cd /'); await expect(carpetaActual).toHaveText(shell === 'pwsh' ? 'C:' : /\S/, { timeout: 20000 });
+    await expect(carpetaActual).not.toHaveText('Mis notas');
+  });
+});
