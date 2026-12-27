@@ -9,6 +9,12 @@ export const CLSID_INSTALADA = '{7D3E0C52-9A41-4B7E-8E0B-2F6C51A9D3B4}';
 export const CLSID_SUELTA = '{B1F4A6D8-3C27-4E95-A6D0-90E7C48B5F12}';
 
 /**
+ * Windows guarda el icono del menú Inicio por identificador. En desarrollo el ejecutable es el de Electron: con el mismo
+ * identificador, la versión instalada aparecería después con el icono de Electron.
+ */
+export const identificador = (empaquetada: boolean) => (empaquetada ? 'ocrterminal' : 'ocrterminal.desarrollo');
+
+/**
  * Para mostrar avisos, Electron crea un acceso en el menú Inicio o cambia el que haya, que pasaría a apuntar a la copia
  * temporal de la portable. Los avisos no necesitan que siga ahí: se deja el menú como estaba.
  */

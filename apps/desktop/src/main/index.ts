@@ -3,7 +3,7 @@ import path from 'node:path';
 import { ErrorIa, errorATexto, esquemaServidorMcp, type Ajustes, type Bloque, type ComandoTerminado, type DatosWorkflow, type Envio, type NuevaSesion, type ProveedorId, type RespuestaPermiso, type ServidorMcp } from '@ocr/contracts';
 import { crearTraductor } from '@ocr/i18n';
 import { prepararIntegracion } from '@ocr/terminal/nodo';
-import { AccesoMenu, CLSID_INSTALADA, CLSID_SUELTA, olvidarClsid } from './acceso.ts';
+import { AccesoMenu, CLSID_INSTALADA, CLSID_SUELTA, identificador, olvidarClsid } from './acceso.ts';
 import { AlmacenAjustes } from './ajustes.ts';
 import { textoAviso } from './avisos.ts';
 import { Biblioteca } from './biblioteca.ts';
@@ -22,7 +22,7 @@ import { PAGINA_VERSIONES, Versiones } from './versiones.ts';
 // Las pruebas y la versión portable usan una carpeta de datos propia.
 const datosPropios = datosPortables(process.env), carpetaDatos = process.env.OCR_DATOS ?? datosPropios;
 if (carpetaDatos) app.setPath('userData', carpetaDatos);
-app.setAppUserModelId('ocrterminal');
+app.setAppUserModelId(identificador(app.isPackaged));
 // Portable, desarrollo y pruebas: no deben dejar nada en el equipo.
 const suelta = !!carpetaDatos || !app.isPackaged;
 app.setToastActivatorCLSID(suelta ? CLSID_SUELTA : CLSID_INSTALADA);
