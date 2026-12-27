@@ -92,9 +92,9 @@ test('avisa al terminar un comando largo en segundo plano y lleva a su panel', a
   await pagina.evaluate(() => window.ocr.ajustes.leer()); expect(await avisos()).toHaveLength(1);
   // No quedan rastros en el equipo: ni acceso en el menú Inicio ni entrada en el registro.
   const acceso = path.join(process.env.APPDATA!, 'Microsoft/Windows/Start Menu/Programs/Electron.lnk');
-  await expect.poll(() => existsSync(acceso)).toBe(false);
   const clave = () => spawnSync('reg.exe', ['query', `HKCU\\Software\\Classes\\CLSID\\${CLSID_SUELTA}`]).status;
-  expect(clave()).toBe(0); await app.close(); expect(clave()).toBe(1); expect(existsSync(acceso)).toBe(false);
+  // Electron la escribe en segundo plano: puede tardar algo más que el aviso.
+  await expect.poll(clave, { timeout: 15000 }).toBe(0); await expect.poll(() => existsSync(acceso)).toBe(false); await app.close(); expect(clave()).toBe(1); expect(existsSync(acceso)).toBe(false);
 });
 
 test('avisa de una versión nueva, abre las descargas y se puede omitir', async () => {
