@@ -16,7 +16,7 @@
     "test": "vitest run",
     "e2e": "pnpm build && playwright test",
     "verificar": "node scripts/verificar.mjs",
-    "empaquetar": "pnpm build && pnpm --filter @ocr/desktop exec electron-builder --win"
+    "empaquetar": "node scripts/empaquetar.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",

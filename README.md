@@ -84,7 +84,7 @@ pnpm preparar
 pnpm empaquetar
 ```
 
-Los instaladores y las versiones portables para x64 y ARM64 quedan en la carpeta `dist`. Se pueden crear ambos desde cualquiera de los dos tipos de equipo.
+Los instaladores y las versiones portables para x64 y ARM64 quedan en la carpeta `dist`. Al terminar se borran los de versiones anteriores y las carpetas intermedias; `dist/ocrterminal-datos`, con los datos de la portable, no se toca. Se pueden crear ambos desde cualquiera de los dos tipos de equipo.
 
 ### Desarrollo
 
@@ -92,7 +92,7 @@ Los instaladores y las versiones portables para x64 y ARM64 quedan en la carpeta
 |---|---|
 | `pnpm dev` | Abre la aplicación en modo desarrollo |
 | `pnpm verificar` | Tipos, compilación, pruebas unitarias y de extremo a extremo |
-| `node scripts/probar-paquete.mjs dist/win-unpacked/ocrterminal.exe` | Comprueba la aplicación x64 ya empaquetada (para ARM64, `dist/win-arm64-unpacked`) |
+| `node scripts/probar-paquete.mjs dist/win-unpacked/ocrterminal.exe` | Comprueba la aplicación x64 ya empaquetada (para ARM64, `dist/win-arm64-unpacked`). Requiere `pnpm empaquetar --conservar` |
 | `node scripts/probar-portable.mjs dist/ocrterminal-portable-x64.exe` | Comprueba la versión portable |
 
 ### Publicar una versión
