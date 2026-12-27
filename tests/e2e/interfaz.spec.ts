@@ -171,7 +171,9 @@ test('aplica tema claro, fuente y tamaño a las terminales abiertas', async ({ p
   const fuente = pagina.getByRole('combobox', { name: /^Fuente/ });
   await expect(fuente).toHaveValue('Cascadia Mono');
   // Todas las del sistema, sin repetir y separadas por tipo.
-  await expect(fuente.locator('optgroup').first().getByText('Courier New', { exact: true })).toBeAttached();
+  // Con el equipo cargado, Windows tarda varios segundos en enumerarlas.
+  await expect(fuente.locator('optgroup').first().getByText('Courier New', { exact: true })).toBeAttached({ timeout: 25000 });
+  await expect(fuente.getByText('Cargando fuentes…')).toHaveCount(0);
   for (const f of ['Arial', 'Segoe UI', 'Webdings']) await expect(fuente.locator('optgroup').last().getByText(f, { exact: true })).toBeAttached();
   const todas = await fuente.locator('option').allTextContents(); expect(new Set(todas).size).toBe(todas.length);
   await fuente.selectOption('Arial'); await expect(filas(pagina)).toHaveCSS('font-family', /^"?Arial/);

@@ -200,6 +200,7 @@
     "abrir": "Open settings",
     "tema": "Theme",
     "fuente": "Font",
+    "fuentesCargando": "Loading fonts…",
     "fuentesMono": "Monospaced (recommended)",
     "fuentesOtras": "Other",
     "tamano": "Font size",

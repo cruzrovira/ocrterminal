@@ -16,7 +16,8 @@ export function Ajustes() {
   const [tamano, setTamano] = useState(String(a.tamanoFuente));
   const [fuentes, setFuentes] = useState<Fuentes>({ mono: [], otras: [] }), fuente = principal(a.fuente);
   const guardar = window.ocr.ajustes.guardar;
-  useEffect(() => { void window.ocr.terminal.shells().then(setShells); fuentesDelSistema().then(setFuentes, console.error); }, []);
+  const [cargando, setCargando] = useState(true);
+  useEffect(() => { void window.ocr.terminal.shells().then(setShells); fuentesDelSistema().then(setFuentes, console.error).finally(() => setCargando(false)); }, []);
   return (
     <PanelLateral nombre="ajustes" className="panel" aria-label={t('ajustes.titulo')} onKeyDown={(e) => { if (e.key === 'Escape') usarEspacio.setState({ ajustesAbiertos: false }); }}>
       <h2>{t('ajustes.titulo')}</h2>
@@ -33,6 +34,8 @@ export function Ajustes() {
       <label>{t('ajustes.fuente')}
         <select value={fuente} onChange={(e) => void guardar({ fuente: aCss(e.target.value) })}>
           {![...fuentes.mono, ...fuentes.otras].includes(fuente) && <option value={fuente}>{fuente}</option>}
+          {/* Windows puede tardar varios segundos en enumerarlas. */}
+          {cargando && <option disabled>{t('ajustes.fuentesCargando')}</option>}
           <optgroup label={t('ajustes.fuentesMono')}>{fuentes.mono.map((f) => <option key={f} value={f}>{f}</option>)}</optgroup>
           <optgroup label={t('ajustes.fuentesOtras')}>{fuentes.otras.map((f) => <option key={f} value={f}>{f}</option>)}</optgroup>
         </select>
