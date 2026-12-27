@@ -29,8 +29,8 @@ Sigue los pasos del instalador. No necesita permisos de administrador.
 
 La terminal funciona sin IA. Para usar el agente, abre **Ajustes** (⚙) y elige:
 
-- **ChatGPT:** «Continuar con ChatGPT» para usar tu cuenta, o una clave de API de OpenAI.
-- **Claude con suscripción:** ejecuta el programa oficial `claude` en una pestaña.
+- **ChatGPT:** «Continuar con ChatGPT» abre la página de OpenAI, donde puedes entrar con tu cuenta de Google. También sirve una clave de API de OpenAI.
+- **Claude con suscripción:** en «Claude Code», pulsa «Iniciar sesión». Se abre una pestaña con el programa oficial `claude` y la página de Anthropic, donde también puedes entrar con Google. Si no lo tienes, pulsa antes «Instalar».
 - **Claude en el panel del agente:** una clave de API de Anthropic. Se paga aparte de la suscripción.
 - **Otros:** cualquier servicio compatible con la API de OpenAI (Ollama, OpenRouter…).
 

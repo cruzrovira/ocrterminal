@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { controladorActivo } from '../../estado/controlador.ts';
 import { abrirAjustesIa, abrirConversacion, borrarConversacion, cargarProveedores, cerrarPanelIa, detener, enviar, nuevaConversacion, usarIa, verConversaciones } from '../../estado/ia.ts';
 import { Compositor } from './Compositor.tsx';
+import { Cuentas } from './Cuentas.tsx';
 import { Mensajes } from './Mensajes.tsx';
 import { useEleccion } from './Modelos.tsx';
 import { Permiso } from './Permiso.tsx';
@@ -33,7 +34,9 @@ export function PanelIa() {
           {proveedores && !proveedor && (
             <div className="ia-vacio">
               <p>{t('ia.sinProveedor')}</p>
-              <button type="button" className="principal" onClick={abrirAjustesIa}>{t('ia.abrirAjustes')}</button>
+              <Cuentas />
+              <p>{t('ia.otrasFormas')}</p>
+              <button type="button" onClick={abrirAjustesIa}>{t('ia.abrirAjustes')}</button>
             </div>
           )}
           {proveedor && !elementos.length && <p className="ia-vacio">{t('ia.vacio')}</p>}

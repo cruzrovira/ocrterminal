@@ -5,7 +5,7 @@ import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
-import { expect, test as base } from './app.ts';
+import { abrir, carpeta, expect, test as base } from './app.ts';
 
 const trozo = (d: object, fin: string | null = null) => `data: ${JSON.stringify({ choices: [{ index: 0, delta: d, finish_reason: fin }] })}\n\n`;
 const texto = (t: string) => trozo({ content: t }) + trozo({}, 'stop') + 'data: [DONE]\n\n';
@@ -296,10 +296,32 @@ test('los ajustes de IA guardan permisos, endpoints y servidores MCP', async ({ 
   await ajustes.getByRole('textbox', { name: 'Comandos prohibidos' }).fill('nunca-esto');
   await pagina.keyboard.press('Control+,');
   await expect.poll(() => leer().comandosProhibidos).toEqual(['nunca-esto']);
-  await pagina.keyboard.press('Control+,');
-  await ajustes.getByRole('button', { name: 'Abrir pestaña con claude' }).click();
-  await expect(pagina.getByRole('tab')).toHaveCount(2);
-  await expect(pagina.locator('.vista:not(.escondida)').getByRole('textbox', { name: 'Comando' })).toHaveText('claude', { timeout: 20000 });
+});
+
+test('sin conectar, el panel lleva a las cuentas y Claude Code se abre en una pestaña', async () => {
+  test.slow(); // abre tres terminales
+  // Un «claude» de mentira, el primero de la ruta: la prueba nunca abre el inicio de sesión real.
+  const falso = carpeta(); writeFileSync(path.join(falso, 'claude.cmd'), '@echo CLAUDE-FALSO %*\r\n');
+  const ruta = Object.keys(process.env).find((k) => k.toUpperCase() === 'PATH')!;
+  const { app, pagina } = await abrir(carpeta({ shell: 'powershell' }), { [ruta]: `${falso};${process.env[ruta]}` });
+  try {
+    const visible = pagina.locator('.vista:not(.escondida)'), comando = visible.getByRole('textbox', { name: 'Comando' });
+    await expect(comando).toBeVisible({ timeout: 20000 }); await comando.click();
+    await pagina.keyboard.type('claude comprobar'); await pagina.keyboard.press('Enter');
+    await expect(visible.locator('.xterm-rows')).toContainText('CLAUDE-FALSO comprobar', { timeout: 20000 });
+
+    await pagina.keyboard.press('Control+Shift+A');
+    const panel = pagina.getByRole('complementary', { name: 'Agente' });
+    await expect(panel.getByRole('button', { name: 'Continuar con ChatGPT' })).toBeVisible();
+    await expect(panel.getByText(/Continuar con Google/)).toHaveCount(2);
+    await panel.getByRole('button', { name: 'Iniciar sesión' }).click();
+    await expect(pagina.getByRole('tab')).toHaveCount(2);
+    await expect(visible.locator('.xterm-rows')).toContainText('CLAUDE-FALSO auth login', { timeout: 20000 });
+    // Instalar solo deja escrito el comando: lo revisa y ejecuta el usuario.
+    await panel.getByRole('button', { name: 'Instalar' }).click();
+    await expect(pagina.getByRole('tab')).toHaveCount(3);
+    await expect(comando).toHaveText('irm https://claude.ai/install.ps1 | iex', { timeout: 20000 });
+  } finally { await app.close(); }
 });
 
 test.describe('en inglés', () => {

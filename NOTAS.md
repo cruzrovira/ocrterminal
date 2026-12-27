@@ -9,11 +9,6 @@ Los programas no están firmados, así que Windows mostrará un aviso. Las [inst
 
 ## Novedades
 
-- Versión portable: se abre sin instalar y guarda sus datos junto al archivo.
-- Se puede elegir cualquier familia de fuentes instalada en Windows, y se aplica también al editor y a los bloques de código.
-- Los paneles laterales cambian de ancho arrastrando su borde o con las flechas, y lo recuerdan.
-- Al escribir `cd`, las sugerencias son solo carpetas que existen en la carpeta actual.
-- El comando se colorea mientras se escribe: programa, opciones, textos, variables y rutas.
-- `Ctrl+L` vacía la pantalla y `Ctrl+Mayús+K` borra todo el contenido. También hay atajos para el tamaño de letra y para borrar partes del comando.
+- Conectar la IA es más fácil: las cuentas de ChatGPT y Claude Code aparecen primero, también en el panel del agente. En las páginas de OpenAI y Anthropic puedes entrar con tu cuenta de Google.
 
 Las conexiones de IA se han probado con servicios simulados, todavía no con cuentas reales de cada proveedor.

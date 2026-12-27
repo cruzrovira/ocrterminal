@@ -3,7 +3,7 @@
 .agente{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--linea);background:var(--superficie)}
 .agente button,.ajustes-ia button{border:1px solid var(--linea);border-radius:5px;padding:3px 10px;background:transparent}
 .agente button:hover:not(:disabled),.ajustes-ia button:hover:not(:disabled){background:var(--realce)}
-.agente button.principal,.agente button.principal:hover:not(:disabled){background:var(--acento);border-color:var(--acento);color:rgb(var(--fondo));font-weight:600}
+.agente button.principal,.agente button.principal:hover:not(:disabled),.ajustes-ia button.principal,.ajustes-ia button.principal:hover:not(:disabled){background:var(--acento);border-color:var(--acento);color:rgb(var(--fondo));font-weight:600}
 .agente textarea,.agente select,.agente input,.ajustes-ia input,.ajustes-ia select,.ajustes-ia textarea{font:inherit;color:inherit;background:var(--superficie);border:1px solid var(--linea);border-radius:5px;padding:4px 8px;min-width:0}
 .agente a,.markdown a{color:var(--acento)}
 .agente pre,.markdown pre{margin:4px 0;padding:6px 8px;border:1px solid var(--linea);border-radius:5px;font:12px/18px var(--fuente);white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto}
@@ -90,14 +90,17 @@
 .ajustes-ia{border-top:1px solid var(--linea);margin-top:16px;padding-top:4px;overflow-wrap:anywhere}
 .ajustes-ia h2{margin:12px 0}
 .ajustes-ia h3{margin:18px 0 6px;font-size:13px}
-.ajustes-ia fieldset{margin:8px 0;padding:6px 10px;border:1px solid var(--linea);border-radius:5px;min-width:0}
+.ia-cuentas .ia-fila.ia-juntos{justify-content:flex-start}
+.ia-cuentas p{margin:6px 0}
+.ia-cuentas .ia-tenue{font-size:12px}
+.ajustes-ia fieldset,.ia-cuentas fieldset{margin:8px 0;padding:6px 10px;border:1px solid var(--linea);border-radius:5px;min-width:0}
 .ajustes-ia form{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .ajustes-ia form input[type=password]{flex:1}
 .ajustes-ia .ia-alta{flex-direction:column;align-items:stretch}
 .panel .ajustes-ia .ia-alta label{flex-direction:column;align-items:stretch;gap:2px;margin:0}
 .ajustes-ia .ia-alta select{max-width:none}
 .ajustes-ia>textarea{width:100%;resize:vertical;font-family:var(--fuente);font-size:12px}
-.ajustes-ia .ia-fila{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin:4px 0}
+.ajustes-ia .ia-fila,.ia-cuentas .ia-fila{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin:4px 0}
 .ajustes-ia .ia-fila input{flex:1}
 .ajustes-ia summary{cursor:pointer}
 .ia-conectado{color:var(--bien)}

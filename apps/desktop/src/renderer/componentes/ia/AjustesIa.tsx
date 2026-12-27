@@ -1,27 +1,11 @@
-import { ACCIONES, leerErrorIa, NIVELES, type CodigoErrorIa, type EstadoProveedor, type ProveedorId, type ServidorMcp } from '@ocr/contracts';
+import { ACCIONES, NIVELES, type EstadoProveedor, type ProveedorId, type ServidorMcp } from '@ocr/contracts';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usarAjustes } from '../../estado/ajustes.ts';
-import { controladores } from '../../estado/controlador.ts';
-import { abrirPestana, pestanaActual, usarEspacio } from '../../estado/espacio.ts';
 import { cargarProveedores, usarIa } from '../../estado/ia.ts';
 import '../../estilos-ia.css';
 import { Aviso } from './Aviso.tsx';
-
-type Fallo = { codigo: CodigoErrorIa; mensaje: string } | null;
-
-/** Ejecuta una operación mostrando que está en curso y, si falla, el error traducido. */
-function useTarea() {
-  const [ocupado, setOcupado] = useState(false);
-  const [fallo, setFallo] = useState<Fallo>(null);
-  const correr = async (f: () => Promise<unknown>) => {
-    setOcupado(true); setFallo(null);
-    try { await f(); return true; }
-    catch (x) { const e = leerErrorIa(x); setFallo({ codigo: e.codigo, mensaje: e.message }); return false; }
-    finally { setOcupado(false); }
-  };
-  return { ocupado, fallo, setFallo, correr };
-}
+import { Cuentas, Estado, useTarea } from './Cuentas.tsx';
 
 export function AjustesIa() {
   const { t } = useTranslation();
@@ -36,9 +20,10 @@ export function AjustesIa() {
   return (
     <section className="ajustes-ia" aria-labelledby="ajustes-ia">
       <h2 id="ajustes-ia" ref={titulo} tabIndex={-1}>{t('ia.ajustes.titulo')}</h2>
-      <h3>{t('ia.ajustes.proveedores')}</h3>
-      {proveedores?.filter((p) => !p.id.startsWith('compatible:')).map((p) => (p.via === 'cuenta' ? <Cuenta key={p.id} p={p} /> : <Clave key={p.id} p={p} />))}
-      <Claude />
+      <h3>{t('ia.ajustes.cuentas')}</h3>
+      <Cuentas />
+      <h3>{t('ia.ajustes.claves')}</h3>
+      {proveedores?.filter((p) => p.via !== 'cuenta' && !p.id.startsWith('compatible:')).map((p) => <Clave key={p.id} p={p} />)}
       <Compatibles />
       <Permisos />
       <Prohibidos />
@@ -46,11 +31,6 @@ export function AjustesIa() {
     </section>
   );
 }
-
-const Estado = ({ conectado }: { conectado: boolean }) => {
-  const { t } = useTranslation();
-  return <span className={conectado ? 'ia-conectado' : 'ia-tenue'}>{t(conectado ? 'ia.ajustes.conectado' : 'ia.ajustes.sinConectar')}</span>;
-};
 
 function CampoClave({ id, nombre }: { id: ProveedorId; nombre: string }) {
   const { t } = useTranslation();
@@ -81,47 +61,6 @@ function Clave({ p }: { p: EstadoProveedor }) {
       <CampoClave id={p.id} nombre={p.nombre} />
       {fallo && <Aviso {...fallo} />}
     </fieldset>
-  );
-}
-
-function Cuenta({ p }: { p: EstadoProveedor }) {
-  const { t } = useTranslation();
-  const { ocupado, fallo, correr } = useTarea();
-  const hacer = (f: () => Promise<void>) => void correr(f).then(cargarProveedores);
-  return (
-    <fieldset>
-      <legend>{p.nombre}</legend>
-      <div className="ia-fila"><Estado conectado={p.conectado} />
-        {p.conectado
-          ? <button type="button" disabled={ocupado} onClick={() => hacer(() => window.ocr.ia.desconectar(p.id))}>{t('ia.ajustes.desconectar')}</button>
-          : <button type="button" onClick={() => hacer(() => window.ocr.ia.conectarCuenta('chatgpt'))}>{t('ia.ajustes.continuarChatGPT')}</button>}
-      </div>
-      {ocupado && !p.conectado && <p role="status">{t('ia.ajustes.esperandoNavegador')}</p>}
-      {fallo && <Aviso {...fallo} />}
-    </fieldset>
-  );
-}
-
-/** Abre una pestaña y deja «claude» escrito en su editor, sin ejecutarlo. */
-function pestanaConClaude() {
-  abrirPestana();
-  const panel = pestanaActual().activo;
-  usarEspacio.setState({ ajustesAbiertos: false });
-  const quitar = usarEspacio.subscribe((e) => {
-    if (!e.paneles[panel]?.enPrompt) return;
-    quitar();
-    const c = controladores.get(panel);
-    c?.editor.poner('claude'); c?.enfocar();
-  });
-}
-
-function Claude() {
-  const { t } = useTranslation();
-  return (
-    <div>
-      <p className="ia-tenue">{t('ia.ajustes.claude')}</p>
-      <button type="button" onClick={pestanaConClaude}>{t('ia.ajustes.abrirClaude')}</button>
-    </div>
   );
 }
 
