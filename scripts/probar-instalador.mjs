@@ -16,8 +16,12 @@ const instalar = () => { execFileSync(instalador, ['/S', '/currentuser'], { time
 instalar(); console.log('Instalado'); probar();
 mkdirSync(datos, { recursive: true }); writeFileSync(ajustes, '{"idioma":"en"}');
 instalar(); console.log('Actualizado encima'); probar();
+// La entrada que dejan los avisos de Windows (CLSID_INSTALADA en apps/desktop/src/main/acceso.ts).
+const clave = 'HKCU\\Software\\Classes\\CLSID\\{7D3E0C52-9A41-4B7E-8E0B-2F6C51A9D3B4}';
+execFileSync('reg.exe', ['add', `${clave}\\LocalServer32`, '/ve', '/d', exe, '/f'], { stdio: 'ignore' });
 const desinstalador = readdirSync(destino).find((f) => /^Uninstall.*\.exe$/i.test(f));
 execFileSync(path.join(destino, desinstalador), ['/S', '/currentuser'], { timeout: 180_000 });
 await esperar(() => !existsSync(exe), 'desinstalar');
+await esperar(() => { try { execFileSync('reg.exe', ['query', clave], { stdio: 'ignore' }); return false; } catch { return true; } }, 'quitar la entrada del registro');
 if (readFileSync(ajustes, 'utf8') !== '{"idioma":"en"}') throw new Error('Se perdieron los datos del usuario');
 console.log('Desinstalado, con los datos conservados');

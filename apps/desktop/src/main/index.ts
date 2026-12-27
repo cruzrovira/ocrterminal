@@ -3,6 +3,7 @@ import path from 'node:path';
 import { ErrorIa, errorATexto, esquemaServidorMcp, type Ajustes, type Bloque, type ComandoTerminado, type DatosWorkflow, type Envio, type NuevaSesion, type ProveedorId, type RespuestaPermiso, type ServidorMcp } from '@ocr/contracts';
 import { crearTraductor } from '@ocr/i18n';
 import { prepararIntegracion } from '@ocr/terminal/nodo';
+import { AccesoMenu, CLSID_INSTALADA, CLSID_SUELTA, olvidarClsid } from './acceso.ts';
 import { AlmacenAjustes } from './ajustes.ts';
 import { textoAviso } from './avisos.ts';
 import { Biblioteca } from './biblioteca.ts';
@@ -22,6 +23,9 @@ import { PAGINA_VERSIONES, Versiones } from './versiones.ts';
 const datosPropios = datosPortables(process.env), carpetaDatos = process.env.OCR_DATOS ?? datosPropios;
 if (carpetaDatos) app.setPath('userData', carpetaDatos);
 app.setAppUserModelId('ocrterminal');
+// Portable, desarrollo y pruebas: no deben dejar nada en el equipo.
+const suelta = !!carpetaDatos || !app.isPackaged;
+app.setToastActivatorCLSID(suelta ? CLSID_SUELTA : CLSID_INSTALADA);
 // Dos procesos escribirían a la vez las credenciales y los ajustes. El bloqueo es por carpeta de datos.
 if (!app.requestSingleInstanceLock()) app.exit(0);
 
@@ -70,17 +74,24 @@ void app.whenReady().then(() => {
 
   // Se guarda la referencia: si se libera, Windows deja de avisar de la pulsación.
   const notificaciones = new Set<Notification>();
+  const programas = path.join(app.getPath('appData'), 'Microsoft/Windows/Start Menu/Programs');
+  const acceso = new AccesoMenu(path.join(programas, app.isPackaged ? 'ocrterminal.lnk' : 'Electron.lnk'), process.execPath, (r) => { try { return shell.readShortcutLink(r).target; } catch { return null; } });
+  let avisado = false;
+  app.on('will-quit', () => { if (suelta && avisado) { acceso.revertir(); olvidarClsid(CLSID_SUELTA); } });
   escuchar('avisos:comando', (c: ComandoTerminado) => {
     if (!ajustes.leer().avisarComandos || win.isFocused()) return;
     const texto = textoAviso(c, crearTraductor(ajustes.leer().idioma).t);
     if (!texto) return;
     // El parpadeo también sirve donde Windows no muestra notificaciones (versión portable o «No molestar»).
     win.flashFrame(true);
+    const primera = suelta && !avisado; avisado = true;
+    if (primera) acceso.recordar();
     const n = new Notification(texto), quitar = () => notificaciones.delete(n);
     notificaciones.add(n);
     n.on('click', () => { quitar(); traer(); if (!win.isDestroyed()) win.webContents.send('avisos:pulsado', c.panel); });
     n.on('close', quitar); n.on('failed', quitar);
     n.show();
+    if (primera) acceso.vigilar();
   });
   win.on('focus', () => win.flashFrame(false));
 

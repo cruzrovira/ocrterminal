@@ -1,9 +1,11 @@
 import type { Page } from '@playwright/test';
 import { once } from 'node:events';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import path from 'node:path';
+import { CLSID_SUELTA } from '../../apps/desktop/src/main/acceso.ts';
 import { abrir, carpeta, expect, test } from './app.ts';
 
 const vista = (p: Page) => p.locator('.vista:not(.escondida)');
@@ -88,6 +90,11 @@ test('avisa al terminar un comando largo en segundo plano y lleva a su panel', a
   await app.evaluate(() => { (globalThis as any).enfocada = true; }); await largo();
   await pagina.evaluate(() => window.ocr.ajustes.guardar({ avisarComandos: false })); await app.evaluate(() => { (globalThis as any).enfocada = false; }); await largo();
   await pagina.evaluate(() => window.ocr.ajustes.leer()); expect(await avisos()).toHaveLength(1);
+  // No quedan rastros en el equipo: ni acceso en el menú Inicio ni entrada en el registro.
+  const acceso = path.join(process.env.APPDATA!, 'Microsoft/Windows/Start Menu/Programs/Electron.lnk');
+  await expect.poll(() => existsSync(acceso)).toBe(false);
+  const clave = () => spawnSync('reg.exe', ['query', `HKCU\\Software\\Classes\\CLSID\\${CLSID_SUELTA}`]).status;
+  expect(clave()).toBe(0); await app.close(); expect(clave()).toBe(1); expect(existsSync(acceso)).toBe(false);
 });
 
 test('avisa de una versión nueva, abre las descargas y se puede omitir', async () => {
